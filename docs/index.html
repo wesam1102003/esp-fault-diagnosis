@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP Fault Diagnosis: Four Paradigms, One Honest Benchmark</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="loader"><div class="ring"></div><p>Spinning up the pump…</p></div>
+
+<canvas id="hero3d"></canvas>
+
+<nav id="dots" aria-label="Sections"></nav>
+<header class="topbar">
+  <div class="brand"><span class="logo"></span>ESP<span class="thin">diagnostics</span></div>
+  <div class="topnav">
+    <a href="#data">Data</a><a href="#paradigms">Paradigms</a><a href="#splits">Splits</a>
+    <a href="#cl">Continual</a><a href="#fewshot">Few-shot</a><a href="#mlops">MLOps</a><a href="#control" class="cta">Control room</a>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section id="hero" class="panel hero" data-title="Start">
+  <div class="hero-text">
+    <p class="kicker">Graduation Project · Computer Engineering · 2026–2027</p>
+    <h1><span class="line">Listening to the vibration</span><span class="line">of oil-well pumps</span></h1>
+    <p class="lede">Anomaly detection and fault diagnosis for Electrical Submersible Pumps, benchmarked across
+      <b>classical ML</b>, <b>sequence Transformers</b>, <b>few-shot meta-learning</b> and <b>continual learning</b>,
+      on splits that never let a model see the pump it is tested on.</p>
+    <div class="hero-cta"><a class="btn" href="#control">Open the control room</a><a class="btn ghost" href="#story">Scroll the story</a></div>
+  </div>
+  <div class="scroll-hint"><span></span>scroll</div>
+</section>
+
+<!-- STORY over the 3D pump -->
+<section id="story" class="panel story" data-title="The pump">
+  <div class="story-card" data-step="0">
+    <h2>3 km underground, a pump lifts the oil</h2>
+    <p>An ESP is a stack of motor, protector, intake and dozens of centrifugal stages. When it fails, production stops and the intervention is expensive.</p>
+  </div>
+  <div class="story-card" data-step="1">
+    <h2>Every fault shakes it differently</h2>
+    <p><b class="c1">Unbalance</b> raises the 1X peak (running speed). <b class="c4">Misalignment</b> raises 2X. <b class="c3">Rubbing</b> adds broadband noise. A <b class="c2">faulty sensor</b> lifts the whole curve.</p>
+  </div>
+  <div class="story-card" data-step="2">
+    <h2>The model reads the spectrum, not the pump</h2>
+    <p>12,103 frequency bins per measurement, order-normalised so 1X is always bin 3003. We turned it into 45 physics features and 400-bin token sequences.</p>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section id="numbers" class="panel light" data-title="Numbers">
+  <div class="wrap">
+    <h2 class="sec">Four numbers shape every decision</h2>
+    <div class="stats">
+      <div class="stat"><div class="big" data-count="6032">0</div><p>vibration spectra in ESPset</p></div>
+      <div class="stat"><div class="big" data-count="11">0</div><p>physical pumps: the real sample size for generalisation</p></div>
+      <div class="stat warn"><div class="big" data-count="68.6" data-dec="1" data-suffix=" : 1">0</div><p>Normal vs Misalignment imbalance</p></div>
+      <div class="stat warn"><div class="big" data-count="2">0</div><p>pumps (4 and 9) carry all 70 Misalignment samples</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section id="data" class="panel" data-title="Data">
+  <div class="wrap two">
+    <div>
+      <h2 class="sec">ESPset, pump by pump</h2>
+      <p class="muted">Each tower is one pump × condition; height is the (log) number of samples. Drag to rotate, hover a tower. Misalignment towers stand only on pumps 4 and 9.</p>
+      <div class="legend" id="classLegend"></div>
+      <h3 class="sub">What a fault looks like</h3>
+      <div class="tabs" id="specTabs"></div>
+      <div class="chartbox short"><canvas id="specChart"></canvas></div>
+    </div>
+    <div class="cityWrap"><canvas id="city3d"></canvas><div id="cityTip" class="tip"></div></div>
+  </div>
+</section>
+
+<!-- PARADIGMS (horizontal pin) -->
+<section id="paradigms" class="panel hscroll" data-title="Paradigms">
+  <div class="hs-head wrap"><h2 class="sec">Four paradigms, one test</h2><p class="muted">Every number below is leave-one-pump-out: the test pump is never seen in training.</p></div>
+  <div class="hs-track" id="hsTrack">
+    <article class="pcard"><div class="pnum">01</div><h3>Classical ML</h3><p>Random Forest, XGBoost and LightGBM on hand-crafted harmonic features.</p><div class="pmetric"><span id="pm-cl">–</span><small>macro-F1, XGBoost (7 features)</small></div><p class="note">Fast, explainable, strong on common faults; misses about half the rare ones.</p></article>
+    <article class="pcard"><div class="pnum">02</div><h3>Sequence Transformer</h3><p>The spectrum cut into 20 tokens (MTST), class token, multi-head self-attention.</p><div class="pmetric"><span id="pm-tf">–</span><small>macro-F1, Transformer (MTST, CE)</small></div><p class="note">Reads the raw spectrum; needs more pumps than ESPset has.</p></article>
+    <article class="pcard"><div class="pnum">03</div><h3>Few-shot meta-learning</h3><p>TEML: episodic M-way K-shot training, prototypes, IIO metric loss.</p><div class="pmetric"><span id="pm-fs">–</span><small>macro-F1, TEML encoder, 5-shot on new pump</small></div><p class="note">Learns a pump from 5 examples per class; on ESPset it trails the trees, and the paper's IIO loss trails the plain prototype loss.</p></article>
+    <article class="pcard hot"><div class="pnum">04</div><h3>Continual learning</h3><p>Faults arrive one by one; replay, prototypes and streaming LDA keep the old ones.</p><div class="pmetric"><span id="pm-cl2">–</span><small>macro-F1, iCaRL after 3 stages</small></div><p class="note">Catches 85% of Misalignment on unseen pumps.</p></article>
+  </div>
+</section>
+
+<!-- SPLITS -->
+<section id="splits" class="panel light" data-title="Splits">
+  <div class="wrap">
+    <h2 class="sec">Honest testing: who is in the exam?</h2>
+    <p class="muted">Pick a protocol and step through its folds. <span class="pill train">train</span> <span class="pill val">validation</span> <span class="pill test">test</span>. A pump in the test set is never trained on (except P1, kept only to measure the leak).</p>
+    <div class="tabs" id="splitTabs"></div>
+    <div class="splitStage">
+      <div id="pumpRing" class="pumpRing"></div>
+      <div class="splitInfo">
+        <h3 id="splitName"></h3>
+        <p id="splitRule"></p>
+        <div class="foldNav"><button id="foldPrev" aria-label="previous fold">‹</button><span id="foldLabel"></span><button id="foldNext" aria-label="next fold">›</button><button id="foldPlay" class="small">auto</button></div>
+      </div>
+    </div>
+    <h3 class="sub">The leak, measured</h3>
+    <div class="chartbox"><canvas id="leakChart"></canvas></div>
+  </div>
+</section>
+
+<!-- CONTINUAL -->
+<section id="cl" class="panel" data-title="Continual">
+  <div class="wrap">
+    <h2 class="sec">Continual learning: faults arrive one at a time</h2>
+    <div class="stages">
+      <div class="stage s0"><b>Stage 0</b><span>Normal · Unbalance · Faulty sensor</span></div>
+      <div class="arrow"></div>
+      <div class="stage s1"><b>Stage 1</b><span>Rubbing appears</span></div>
+      <div class="arrow"></div>
+      <div class="stage s2"><b>Stage 2</b><span>Misalignment, the rarest, arrives last</span></div>
+    </div>
+    <div class="two">
+      <div>
+        <div class="tabs" id="lbProt"></div>
+        <div class="tabs" id="lbMetric"></div>
+        <div class="chartbox tall"><canvas id="lbChart"></canvas></div>
+      </div>
+      <div>
+        <h3 class="sub">Forgetting, in one picture (R matrix, P3)</h3>
+        <p class="muted small">Row = after stage i, column = recall on stage j's classes.</p>
+        <div class="tabs" id="rmTabs"></div>
+        <div id="rmGrid" class="rmGrid"></div>
+        <h3 class="sub">Overall quality vs the rarest fault</h3>
+        <div class="chartbox"><canvas id="paretoChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P7 + robustness -->
+<section id="calib" class="panel light" data-title="New pump">
+  <div class="wrap two">
+    <div>
+      <h2 class="sec">A new pump, five labelled samples</h2>
+      <p class="muted">P7: calibrate on 5 samples per condition from the new pump, test on the rest. The biggest honest gain in the study.</p>
+      <div class="chartbox tall"><canvas id="p7Chart"></canvas></div>
+    </div>
+    <div>
+      <h3 class="sub">Less data (P5)</h3>
+      <div class="chartbox"><canvas id="p5Chart"></canvas></div>
+      <h3 class="sub">Memory budget</h3>
+      <div class="chartbox"><canvas id="bufChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEW-SHOT -->
+<section id="fewshot" class="panel" data-title="Few-shot">
+  <div class="wrap two">
+    <div>
+      <h2 class="sec">TEML: Transformer-enhanced meta-learning</h2>
+      <p class="muted">The spectrum (0–4X, 400 bins) is cut into η = 20 tokens. A class token is prepended, positions are added, and a multi-head encoder maps it to a 64-d embedding. Training is episodic (5-way, 5-shot). Classification picks the nearest class prototype.</p>
+      <canvas id="tokenCanvas" class="tokenCanvas"></canvas>
+      <div class="tabs" id="fsTabs"></div>
+      <p id="fsDesc" class="muted small"></p>
+    </div>
+    <div>
+      <div class="chartbox tall"><canvas id="fsChart"></canvas></div>
+      <p class="muted small" id="fsNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- MLOPS -->
+<section id="mlops" class="panel light" data-title="MLOps">
+  <div class="wrap">
+    <h2 class="sec">From notebook to production: cost of every paradigm</h2>
+    <p class="muted">Each model was exported to ONNX and timed in ONNX Runtime (1 CPU thread). Quality is leave-one-pump-out.</p>
+    <div class="mlopsGrid" id="mlopsGrid"></div>
+    <div class="two">
+      <div class="chartbox"><canvas id="latChart"></canvas></div>
+      <div class="chartbox"><canvas id="aucChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTROL ROOM -->
+<section id="control" class="panel control" data-title="Control room">
+  <div class="wrap">
+    <div class="crHead">
+      <h2 class="sec">Industrial control room</h2>
+      <div class="crControls">
+        <label>Pump <select id="crPump"></select></label>
+        <label>Model <select id="crModel"><option value="lgbm">Joint LightGBM (classical)</option><option value="icarl" selected>iCaRL (continual)</option><option value="slda">SLDA (continual)</option></select></label>
+        <label>Speed <input id="crSpeed" type="range" min="1" max="20" value="6"></label>
+        <button id="crPlay" class="btn small">Pause</button>
+        <button id="crLive" class="btn ghost small" title="Connect to the FastAPI service on ws://localhost:8000">Live API</button>
+      </div>
+    </div>
+    <p class="muted small" id="crSource">Replay of real leave-one-pump-out predictions: the model never trained on the pump it is watching. ESPset has no timestamps, so samples play in a seeded random order.</p>
+    <div class="crGrid">
+      <div class="crPanel big"><div class="crTitle">Live spectrum <span id="crSeq"></span></div><canvas id="crSpec"></canvas></div>
+      <div class="crPanel status"><div class="crTitle">Diagnosis</div>
+        <div id="crLamp" class="lamp"></div><div id="crPred" class="crPred">–</div><div id="crTrue" class="muted small">–</div>
+        <div class="gauges"><div class="gauge"><canvas id="g1"></canvas><span>1X peak</span></div><div class="gauge"><canvas id="g2"></canvas><span>2X peak</span></div></div>
+      </div>
+      <div class="crPanel"><div class="crTitle">Running score</div>
+        <div class="kpis"><div><b id="kAcc">–</b><span>accuracy</span></div><div><b id="kAlerts">0</b><span>alerts</span></div><div><b id="kMiss">0</b><span>missed faults</span></div><div><b id="kFalse">0</b><span>false alarms</span></div></div>
+        <div id="crConf" class="crConf"></div>
+      </div>
+      <div class="crPanel"><div class="crTitle">Latent map (t-SNE, iCaRL embedding)</div><canvas id="crTsne"></canvas></div>
+      <div class="crPanel feed"><div class="crTitle">Alert feed</div><ul id="crFeed"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- END -->
+<section id="end" class="panel light" data-title="Conclusions">
+  <div class="wrap">
+    <h2 class="sec">What we learned</h2>
+    <div class="concl">
+      <div><span>1</span><p><b>The split decides the score.</b> Random splits inflate macro-F1 by up to 0.27. Report leave-one-pump-out.</p></div>
+      <div><span>2</span><p><b>Trees are the strongest single model</b> on common faults: macro-F1 0.73, accuracy 90%.</p></div>
+      <div><span>3</span><p><b>Continual learners catch the rare fault:</b> iCaRL and SLDA find 85% of Misalignment on unseen pumps; joint training finds 46%.</p></div>
+      <div><span>4</span><p><b>Five labelled samples from a new pump</b> lift accuracy to 94% and macro-F1 to 0.83 (LightGBM, few-shot study).</p></div>
+      <div><span>5</span><p><b>Every model ships:</b> 10 ONNX exports, a FastAPI service at about 3 ms per request, and this control room.</p></div>
+    </div>
+    <p class="muted small foot">All figures on this page are generated from the project's result files (about 6,900 training runs). Code: espcl package · Service: FastAPI + ONNX Runtime · Site: three.js, GSAP, Chart.js.</p>
+  </div>
+</section>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/chart.umd.js"></script>
+<script src="data.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/control.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

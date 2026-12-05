@@ -1,0 +1,29 @@
+{
+ "MLP-IIO (no MTST)": {
+  "episodes": 1500,
+  "lam": 0.1,
+  "alpha": 1.0,
+  "normalize": true,
+  "scale": 4.0
+ },
+ "ProtoNet (TEE)": {
+  "episodes": 1500,
+  "lam": 0.1,
+  "alpha": 1.0,
+  "normalize": true,
+  "scale": 4.0
+ },
+ "TEML (IIO+CE)": {
+  "episodes": 1500,
+  "lam": 0.1,
+  "alpha": 5.0
+ },
+ "TEML (IIO)": {
+  "episodes": 1500,
+  "lam": 0.1,
+  "alpha": 1.0,
+  "normalize": true,
+  "scale": 4.0,
+  "lr": 0.0003
+ }
+}

@@ -1,0 +1,21 @@
+# Literature review matrix (unified, per plan Student 4)
+
+| # | Paradigm | Work | Data / setting | Method | What we took from it | Where it appears in our benchmark |
+|---|---|---|---|---|---|---|
+| 1 | Few-shot (FSFD) | Li, Wang, Gao, Zhang, *Transformer-enhanced meta-learning for few-shot fault diagnosis of electric submersible pump*, Expert Systems with Applications 284 (2025) 127851 | ESP multivariate process data, M-way K-shot episodes | MTST tokenisation + Transformer embedding (TEE) + IIO loss (L = L_idl + λL_ial), prototypes | The whole TEML recipe (equations 1-8 of the plan) | `espcl/teml.py`, FS1-FS3 few-shot benchmark |
+| 2 | Few-shot | Snell, Swersky, Zemel, *Prototypical Networks for Few-shot Learning*, NeurIPS 2017 | Omniglot, miniImageNet | Class prototype = mean support embedding, softmax over −distance | Prototype classifier, "ProtoNet (TEE)" ablation of the IIO loss | FS1-FS3, MLOps ("TEML encoder + ProtoNet") |
+| 3 | Sequential DL | Vaswani et al., *Attention Is All You Need*, NeurIPS 2017 | Machine translation | Multi-head self-attention, positional encoding | Encoder block used inside TEE and the supervised Transformer | Transformer (MTST, CE) |
+| 4 | Sequential DL | Nie et al., *A Time Series is Worth 64 Words (PatchTST)*, ICLR 2023 | Long-horizon forecasting | Patch tokens of a series as Transformer input | Supports patch/segment tokenisation (MTST) of the spectrum | MTST with η = 20 tokens |
+| 5 | Sequential DL | Hochreiter & Schmidhuber, *Long Short-Term Memory*, Neural Computation 1997; Cho et al., *GRU*, EMNLP 2014 | Sequences | Gated recurrent networks | Recurrent baselines requested by the plan | GRU / LSTM (MTST tokens) |
+| 6 | Classical | Breiman, *Random Forests*, Machine Learning 2001 | Tabular | Bagged decision trees | Classical baseline | Random Forest (A) |
+| 7 | Classical | Chen & Guestrin, *XGBoost*, KDD 2016; Ke et al., *LightGBM*, NeurIPS 2017 | Tabular | Gradient-boosted trees | Strongest single models on ESPset features | XGBoost (A), LightGBM (A+H), Joint-LGBM |
+| 8 | Continual | Rebuffi et al., *iCaRL: Incremental Classifier and Representation Learning*, CVPR 2017 | Class-incremental images | Exemplar memory, nearest-mean-of-exemplars, distillation | Best rare-fault (Misalignment) recall on unseen pumps | iCaRL |
+| 9 | Continual | Hayes & Kanan, *Lifelong Machine Learning with Deep Streaming Linear Discriminant Analysis*, CVPR-W 2020 | Streaming class-incremental | Running class means + shared covariance | Memory-free learner, exportable as one ONNX Gemm node | SLDA |
+| 10 | Continual | Kirkpatrick et al., *Overcoming catastrophic forgetting (EWC)*, PNAS 2017; Li & Hoiem, *Learning without Forgetting*, TPAMI 2017 | Task-incremental | Weight regularisation / distillation | Regularisation baselines; shown to fail without replay in class-incremental ESP | EWC, LwF |
+| 11 | Continual | Chaudhry et al., *Tiny Episodic Memories (ER)*, 2019; Buzzega et al., *DER++*, NeurIPS 2020; Prabhu et al., *GDumb*, ECCV 2020; Caccia et al., *ER-ACE*, ICLR 2022 | Class-incremental | Replay variants | Replay family + balanced buffers | ER, ER-ACE, DER++, GDumb, ER-CB-BFT |
+| 12 | Imbalance | Lin et al., *Focal Loss*, ICCV 2017; Ren et al., *Balanced Meta-Softmax*, NeurIPS 2020; Cui et al., *Class-Balanced Loss*, CVPR 2019 | Long-tailed | Re-weighting / logit adjustment | Imbalance ablation | WCE, focal, BSM, class-balanced buffer |
+| 13 | Evaluation | Kapoor & Narayanan, *Leakage and the reproducibility crisis in ML-based science*, Patterns 2023 | Many domains | Taxonomy of data leakage | Motivation for pump-grouped splits; P1 kept only to measure the leak | P1 vs P2/P3 |
+| 14 | Data | ESPset, NINFA-UFES (Mendeley Data m268jsw339, v3) | 6,032 vibration spectra, 11 pumps, 5 conditions | Order-normalised spectra + 7 features | The benchmark dataset | All |
+| 15 | MLOps | ONNX / ONNX Runtime; FastAPI | Serving | Framework-neutral export, async web API | Model registry, latency profiling, streaming service | `results/models`, `service/` |
+
+Not reproduced: the UT Austin PGE Energy AI Hackathon 2023 ESP dataset named in the plan was not reachable from our environment (hackathon-distributed data); every result here is on ESPset.

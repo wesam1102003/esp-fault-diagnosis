@@ -1,0 +1,11 @@
+model,paradigm,rest_p50_ms,rest_p95_ms,rest_p99_ms,batch256_ms,batch256_per_sample_ms,concurrent32_p95_ms,concurrent_throughput_rps,ws_msgs,ws_server_infer_p50_ms,ws_server_infer_p95_ms,ws_interarrival_p50_ms,ws_target_interval_ms
+Random Forest (A),Classical,2.374,3.262,4.145,12.64,0.0494,52.014,752.1,150.0,0.685,0.974,5.988,5.0
+XGBoost (A),Classical,2.536,3.246,4.251,18.24,0.0712,122.121,646.3,150.0,0.66,1.131,6.002,5.0
+LightGBM (A+H),Classical,2.656,3.17,4.219,20.92,0.0817,153.0,547.5,150.0,0.694,0.871,5.613,5.0
+"SLDA (CL, no memory)",Continual learning,2.446,3.198,9.871,14.16,0.0553,148.05,550.9,150.0,0.51,0.68,6.017,5.0
+"Replay-LGBM (CL, M=200)",Continual learning,2.626,3.297,3.572,24.11,0.0942,112.946,707.3,150.0,0.62,0.814,5.994,5.0
+"Transformer (MTST, CE)",Sequential DL,2.938,4.098,4.542,82.91,0.3239,54.52,787.5,150.0,0.899,1.3,5.444,5.0
+GRU (MTST tokens),Sequential DL,2.773,4.041,4.71,66.92,0.2614,187.581,496.7,150.0,0.711,1.02,5.552,5.0
+LSTM (MTST tokens),Sequential DL,3.277,3.561,4.833,68.3,0.2668,187.647,439.0,150.0,0.658,0.832,6.026,5.0
+1D-CNN (spectrum),Sequential DL,2.763,3.509,3.934,82.53,0.3224,178.391,490.8,150.0,0.678,0.924,6.014,5.0
+TEML encoder + ProtoNet (few-shot),Few-shot meta-learning,3.007,3.673,4.669,87.52,0.3419,163.375,480.2,,,,,

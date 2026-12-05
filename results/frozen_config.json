@@ -1,0 +1,107 @@
+{
+ "features": "A+H",
+ "methods": {
+  "Joint-LGBM": {
+   "mem": 200
+  },
+  "Joint": {
+   "epochs": 10,
+   "loss": "ce",
+   "mem": 200,
+   "min_steps": 0
+  },
+  "Cumulative": {
+   "epochs": 10,
+   "loss": "ce",
+   "mem": 200,
+   "min_steps": 300
+  },
+  "Replay-LGBM": {
+   "mem": 200
+  },
+  "iCaRL": {
+   "epochs": 10,
+   "loss": "wce",
+   "mem": 200,
+   "min_steps": 300
+  },
+  "ER-CB-BFT": {
+   "epochs": 30,
+   "loss": "wce",
+   "mem": 200,
+   "min_steps": 0
+  },
+  "GDumb": {
+   "epochs": 30,
+   "loss": "wce",
+   "mem": 200,
+   "min_steps": 0
+  },
+  "ER-ACE": {
+   "epochs": 10,
+   "loss": "bsm",
+   "mem": 200,
+   "min_steps": 300
+  },
+  "SLDA": {
+   "mem": 200
+  },
+  "ER-ACE-CB": {
+   "epochs": 10,
+   "loss": "bsm",
+   "mem": 200,
+   "min_steps": 300
+  },
+  "ER-CB": {
+   "epochs": 30,
+   "loss": "wce",
+   "mem": 200,
+   "min_steps": 300
+  },
+  "DER++": {
+   "epochs": 10,
+   "loss": "wce",
+   "mem": 200,
+   "min_steps": 0
+  },
+  "ER": {
+   "epochs": 10,
+   "loss": "wce",
+   "mem": 200,
+   "min_steps": 300
+  },
+  "Finetune": {
+   "epochs": 10,
+   "loss": "bsm",
+   "mem": 200,
+   "min_steps": 0
+  },
+  "EWC": {
+   "epochs": 10,
+   "loss": "bsm",
+   "mem": 200,
+   "min_steps": 0
+  },
+  "LwF": {
+   "epochs": 10,
+   "loss": "bsm",
+   "mem": 200,
+   "min_steps": 0
+  }
+ },
+ "top": [
+  "Finetune",
+  "ER",
+  "ER-ACE",
+  "ER-CB-BFT",
+  "iCaRL",
+  "GDumb",
+  "SLDA",
+  "Replay-LGBM",
+  "Cumulative",
+  "Joint",
+  "Joint-LGBM"
+ ],
+ "selection": "per-method best mean macro-F1 on the P2 validation pumps (seed 0); test pumps never used",
+ "frozen_at": "2026-12-05"
+}
