@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ESP Fault Diagnosis: Four Paradigms, One Honest Benchmark</title>
-<link rel="stylesheet" href="css/style.css">
+<title>ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset</title>
+<meta name="description" content="Fault diagnosis of electrical submersible pumps on ESPset: classical ML, Transformers, few-shot and continual learning, evaluated with pump-held-out cross-validation.">
+<link rel="stylesheet" href="css/style.css?v=20261214j">
 </head>
 <body>
-<div id="loader"><div class="ring"></div><p>Spinning up the pump…</p></div>
+<div id="loader"><div class="ring"></div><p>Loading the pump model…</p></div>
 
 <canvas id="hero3d"></canvas>
 
 <nav id="dots" aria-label="Sections"></nav>
 <header class="topbar">
-  <div class="brand"><span class="logo"></span>ESP<span class="thin">diagnostics</span></div>
+  <div class="brand"><span class="logo"></span>ESP<span class="thin">fault diagnosis</span></div>
   <div class="topnav">
-    <a href="#data">Data</a><a href="#paradigms">Paradigms</a><a href="#splits">Splits</a>
-    <a href="#cl">Continual</a><a href="#fewshot">Few-shot</a><a href="#mlops">MLOps</a><a href="#control" class="cta">Control room</a>
+    <a href="#numbers">Dataset</a><a href="#splits">Validation</a><a href="#metrics">Metrics</a><a href="#paradigms">Paradigms</a>
+    <a href="#t-classical">Classical</a><a href="#t-transformers">Transformers</a><a href="#t-fewshot">Few-shot</a><a href="#t-cl">Continual</a>
+    <a href="#compare">Comparison</a><a href="#mlops">Deployment</a><a href="#control" class="cta">Control room</a><button id="presentBtn" class="presBtn" type="button" title="Full screen; arrow keys move between sections">Present</button>
   </div>
 </header>
 
@@ -24,12 +26,12 @@
 <!-- HERO -->
 <section id="hero" class="panel hero" data-title="Start">
   <div class="hero-text">
-    <p class="kicker">Graduation Project · Computer Engineering · 2026–2027</p>
-    <h1><span class="line">Listening to the vibration</span><span class="line">of oil-well pumps</span></h1>
-    <p class="lede">Anomaly detection and fault diagnosis for Electrical Submersible Pumps, benchmarked across
-      <b>classical ML</b>, <b>sequence Transformers</b>, <b>few-shot meta-learning</b> and <b>continual learning</b>,
-      on splits that never let a model see the pump it is tested on.</p>
-    <div class="hero-cta"><a class="btn" href="#control">Open the control room</a><a class="btn ghost" href="#story">Scroll the story</a></div>
+    <p class="kicker">Graduation Project · 2026–2027 · Supervisor: Dr. Rami Zewail</p>
+    <h1><span class="line">Multi-paradigm AI</span><span class="line">fault diagnosis for</span><span class="line">submersible pumps</span></h1>
+    <p class="lede">Fault diagnosis of Electrical Submersible Pumps from vibration spectra of the open ESPset dataset, benchmarked across
+      <b>classical machine learning</b>, <b>Transformers</b>, <b>few-shot learning</b> and <b>continual learning</b>
+      under leakage-aware, pump-held-out cross-validation.</p>
+    <div class="hero-cta"><a class="btn" href="#paradigms">See the four paradigms</a><a class="btn ghost" href="#story">Start with the pump</a></div>
   </div>
   <div class="scroll-hint"><span></span>scroll</div>
 </section>
@@ -37,145 +39,318 @@
 <!-- STORY over the 3D pump -->
 <section id="story" class="panel story" data-title="The pump">
   <div class="story-card" data-step="0">
-    <h2>3 km underground, a pump lifts the oil</h2>
-    <p>An ESP is a stack of motor, protector, intake and dozens of centrifugal stages. When it fails, production stops and the intervention is expensive.</p>
+    <h2>The electrical submersible pump</h2>
+    <p>An ESP is a downhole string of motor, seal (protector), intake and a stack of centrifugal stages that lifts well fluid to the surface. A failure stops production and requires a costly workover, so faults should be diagnosed from condition-monitoring data before they escalate.</p>
   </div>
   <div class="story-card" data-step="1">
-    <h2>Every fault shakes it differently</h2>
-    <p><b class="c1">Unbalance</b> raises the 1X peak (running speed). <b class="c4">Misalignment</b> raises 2X. <b class="c3">Rubbing</b> adds broadband noise. A <b class="c2">faulty sensor</b> lifts the whole curve.</p>
+    <h2>Each condition has a spectral signature</h2>
+    <p>Typical signatures in vibration analysis: <b class="c1">Unbalance</b> raises the 1X component (running speed). <b class="c4">Misalignment</b> raises 2X. <b class="c3">Rubbing</b> adds broadband energy. A <b class="c2">faulty sensor</b> shifts the whole spectrum level. These signatures are what every model must separate from <b>Normal</b> operation.</p>
   </div>
   <div class="story-card" data-step="2">
-    <h2>The model reads the spectrum, not the pump</h2>
-    <p>12,103 frequency bins per measurement, order-normalised so 1X is always bin 3003. We turned it into 45 physics features and 400-bin token sequences.</p>
+    <h2>What the data provides</h2>
+    <p>ESPset does not publish the raw time-domain vibration signals. Each measurement is released as an order-normalised frequency spectrum of 12,103 bins (1X fixed at bin 3003) together with 7 pre-computed features. All models in this project are built on that published spectrum and those features.</p>
   </div>
 </section>
 
-<!-- NUMBERS -->
-<section id="numbers" class="panel light" data-title="Numbers">
+<!-- DATASET AT A GLANCE -->
+<section id="numbers" class="panel light" data-title="Dataset">
   <div class="wrap">
-    <h2 class="sec">Four numbers shape every decision</h2>
-    <div class="stats">
-      <div class="stat"><div class="big" data-count="6032">0</div><p>vibration spectra in ESPset</p></div>
-      <div class="stat"><div class="big" data-count="11">0</div><p>physical pumps: the real sample size for generalisation</p></div>
-      <div class="stat warn"><div class="big" data-count="68.6" data-dec="1" data-suffix=" : 1">0</div><p>Normal vs Misalignment imbalance</p></div>
-      <div class="stat warn"><div class="big" data-count="2">0</div><p>pumps (4 and 9) carry all 70 Misalignment samples</p></div>
+    <h2 class="sec">ESPset at a glance</h2>
+    <p class="muted">ESPset (NINFA-UFES, Mendeley Data, <a href="https://data.mendeley.com/datasets/m268jsw339/3" target="_blank" rel="noopener">doi:10.17632/m268jsw339</a>) <a class="cite" href="#refs" data-ref="1"></a> is a real-world dataset of vibration measurements from accelerometers on 11 electrical submersible pumps used in offshore oil exploration, each measurement labelled with one of five operating conditions. Spectrum amplitudes are vibration velocities in inches per second.</p>
+    <div class="glance">
+      <div class="gbox"><div class="big" data-count="6032">0</div><b>vibration spectra</b><p>one labelled measurement per row</p></div>
+      <div class="gbox"><div class="big" data-count="12103">0</div><b>bins per spectrum</b><p>order-normalised; bin 3003 = 1X running speed</p></div>
+      <div class="gbox"><div class="big" data-count="11">0</div><b>physical pumps</b><p>252 to 830 spectra per pump</p></div>
+      <div class="gbox"><div class="big" data-count="5">0</div><b>classes</b><p>Normal and four fault conditions</p></div>
+      <div class="gbox"><div class="big" data-count="7">0</div><b>provided features</b><p>median over 0.08–0.13X; RMS and median over 0.98–1.02X; amplitudes at 1X and 2X; coefficients a, b of an exponential fit up to 0.4X</p></div>
+      <div class="gbox warn"><div class="big" data-count="68.6" data-dec="1" data-suffix=" : 1">0</div><b>imbalance ratio</b><p>Normal (4,801) to Misalignment (70)</p></div>
+    </div>
+    <div class="two">
+      <div>
+        <h3 class="sub">Class distribution</h3>
+        <div class="chartbox short"><canvas id="classDist"></canvas></div>
+        <div class="tblwrap" id="classTable"></div>
+      </div>
+      <div>
+        <h3 class="sub">Class composition of each pump (% of that pump's spectra)</h3>
+        <div class="tblwrap" id="pumpTable"></div>
+        <p class="muted small">● marks the two pumps with Misalignment. Faulty sensor and Rubbing each occur in 7 of 11 pumps; Misalignment only in pump 4 (52 spectra) and pump 9 (18). Under pump-wise splits, the model tested on pump 4 learns Misalignment from the 18 spectra of pump 9 alone.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- DATA -->
-<section id="data" class="panel" data-title="Data">
+<!-- SPECTRA + 3D -->
+<section id="data" class="panel" data-title="Spectra">
   <div class="wrap two">
     <div>
-      <h2 class="sec">ESPset, pump by pump</h2>
-      <p class="muted">Each tower is one pump × condition; height is the (log) number of samples. Drag to rotate, hover a tower. Misalignment towers stand only on pumps 4 and 9.</p>
+      <h2 class="sec">Spectral signatures of the five classes</h2>
+      <p class="muted">Mean log-amplitude spectrum of every class over 0–4X. All five classes are overlaid by default; the other tabs compare each fault with Normal. Dashed lines mark the harmonics of the running frequency X; shaded bands show where the 7 provided features are measured (hover a band name below the chart).</p>
       <div class="legend" id="classLegend"></div>
-      <h3 class="sub">What a fault looks like</h3>
       <div class="tabs" id="specTabs"></div>
-      <div class="chartbox short"><canvas id="specChart"></canvas></div>
+      <div class="chartbox"><canvas id="specChart"></canvas></div>
+      <div class="tabs bandChips" id="specBands"></div>
     </div>
-    <div class="cityWrap"><canvas id="city3d"></canvas><div id="cityTip" class="tip"></div></div>
-  </div>
-</section>
-
-<!-- PARADIGMS (horizontal pin) -->
-<section id="paradigms" class="panel hscroll" data-title="Paradigms">
-  <div class="hs-head wrap"><h2 class="sec">Four paradigms, one test</h2><p class="muted">Every number below is leave-one-pump-out: the test pump is never seen in training.</p></div>
-  <div class="hs-track" id="hsTrack">
-    <article class="pcard"><div class="pnum">01</div><h3>Classical ML</h3><p>Random Forest, XGBoost and LightGBM on hand-crafted harmonic features.</p><div class="pmetric"><span id="pm-cl">–</span><small>macro-F1, XGBoost (7 features)</small></div><p class="note">Fast, explainable, strong on common faults; misses about half the rare ones.</p></article>
-    <article class="pcard"><div class="pnum">02</div><h3>Sequence Transformer</h3><p>The spectrum cut into 20 tokens (MTST), class token, multi-head self-attention.</p><div class="pmetric"><span id="pm-tf">–</span><small>macro-F1, Transformer (MTST, CE)</small></div><p class="note">Reads the raw spectrum; needs more pumps than ESPset has.</p></article>
-    <article class="pcard"><div class="pnum">03</div><h3>Few-shot meta-learning</h3><p>TEML: episodic M-way K-shot training, prototypes, IIO metric loss.</p><div class="pmetric"><span id="pm-fs">–</span><small>macro-F1, TEML encoder, 5-shot on new pump</small></div><p class="note">Learns a pump from 5 examples per class; on ESPset it trails the trees, and the paper's IIO loss trails the plain prototype loss.</p></article>
-    <article class="pcard hot"><div class="pnum">04</div><h3>Continual learning</h3><p>Faults arrive one by one; replay, prototypes and streaming LDA keep the old ones.</p><div class="pmetric"><span id="pm-cl2">–</span><small>macro-F1, iCaRL after 3 stages</small></div><p class="note">Catches 85% of Misalignment on unseen pumps.</p></article>
+    <div>
+      <h3 class="sub" style="margin-top:0">Spectra per pump and class (3D)</h3>
+      <p class="muted small">Bar height: number of spectra (log scale). Colour: class. Hover a bar for the count and its share of the pump; drag to rotate.</p>
+      <div class="cityWrap"><canvas id="city3d"></canvas><div id="cityTip" class="tip"></div></div>
+    </div>
   </div>
 </section>
 
 <!-- SPLITS -->
-<section id="splits" class="panel light" data-title="Splits">
+<section id="splits" class="panel light" data-title="Validation">
   <div class="wrap">
-    <h2 class="sec">Honest testing: who is in the exam?</h2>
-    <p class="muted">Pick a protocol and step through its folds. <span class="pill train">train</span> <span class="pill val">validation</span> <span class="pill test">test</span>. A pump in the test set is never trained on (except P1, kept only to measure the leak).</p>
+    <h2 class="sec">Leakage-aware K-fold cross-validation</h2>
+    <p class="muted">Spectra from one pump are strongly correlated, so a model that has seen a pump in training scores optimistically on the remaining spectra of that pump <a class="cite" href="#refs" data-ref="2"></a>. Every split is therefore made at pump level first: whole pumps are assigned to training, validation or test, and only then are spectra drawn. No spectrum of a test pump is used for training, scaling or model selection. Select a protocol and step through its folds: <span class="pill train">train</span> <span class="pill val">validation</span> <span class="pill test">test</span>.</p>
     <div class="tabs" id="splitTabs"></div>
     <div class="splitStage">
       <div id="pumpRing" class="pumpRing"></div>
       <div class="splitInfo">
         <h3 id="splitName"></h3>
         <p id="splitRule"></p>
-        <div class="foldNav"><button id="foldPrev" aria-label="previous fold">‹</button><span id="foldLabel"></span><button id="foldNext" aria-label="next fold">›</button><button id="foldPlay" class="small">auto</button></div>
+        <div class="foldNav"><button id="foldPrev" aria-label="previous fold">‹</button><span id="foldLabel"></span><button id="foldNext" aria-label="next fold">›</button><button id="foldPlay" class="small">auto ▶</button></div>
+        <p class="muted small">Auto advances one fold every 1.5 s; press again to stop.</p>
       </div>
     </div>
-    <h3 class="sub">The leak, measured</h3>
-    <div class="chartbox"><canvas id="leakChart"></canvas></div>
+    <h3 class="sub">Training and test data of each paradigm</h3>
+    <p class="muted small">The four paradigms answer different questions, so their training and test sets differ. In every case the test pump is excluded from training.</p>
+    <div class="tblwrap"><table class="dt">
+      <thead><tr><th>Paradigm</th><th>Training data</th><th>Validation / model selection</th><th>Test data</th></tr></thead>
+      <tbody>
+        <tr><td><b>Classical ML</b></td><td>All spectra of 10 pumps (7 features per spectrum)</td><td>Training pumps only</td><td>All spectra of the held-out pump; 11 folds, each spectrum tested once</td></tr>
+        <tr><td><b>Transformers</b></td><td>85 % of the spectra of the 10 training pumps</td><td>15 % of the training-pump spectra, stratified; checkpoint chosen by validation macro-F1</td><td>All spectra of the held-out pump; 11 folds</td></tr>
+        <tr><td><b>Few-shot learning</b></td><td>Episodes sampled from the 10 training pumps only</td><td>Training pumps only</td><td>Held-out pump: K = 1 or 5 labelled spectra per class form the support set, all its other spectra are the queries; 10 draws per pump</td></tr>
+        <tr><td><b>Continual learning</b></td><td>The 10 training pumps, presented in 3 stages (classes arrive over time); the model keeps only a small replay memory</td><td>Hyper-parameters tuned once on the validation pumps of P2 fold 0 (20 trials per method), then frozen</td><td>All spectra of the held-out pump, scored after every stage; 11 folds × 5 seeds (integrated benchmark: 3 seeds)</td></tr>
+      </tbody></table></div>
+    <p class="muted small">Normal spectra appear in both training and test, always from different pumps.</p>
   </div>
 </section>
 
-<!-- CONTINUAL -->
-<section id="cl" class="panel" data-title="Continual">
+<!-- METRICS -->
+<section id="metrics" class="panel" data-title="Metrics">
   <div class="wrap">
-    <h2 class="sec">Continual learning: faults arrive one at a time</h2>
-    <div class="stages">
-      <div class="stage s0"><b>Stage 0</b><span>Normal · Unbalance · Faulty sensor</span></div>
-      <div class="arrow"></div>
-      <div class="stage s1"><b>Stage 1</b><span>Rubbing appears</span></div>
-      <div class="arrow"></div>
-      <div class="stage s2"><b>Stage 2</b><span>Misalignment, the rarest, arrives last</span></div>
+    <h2 class="sec">Evaluation metrics</h2>
+    <p class="muted">With 79.6 % of spectra Normal, a classifier that always answers "Normal" reaches 79.6 % accuracy. Models are therefore ranked by macro-F1, which weights the five classes equally. Hover any symbol for its definition.</p>
+    <div class="eqgrid">
+      <div class="eq"><h4>Precision and recall of class k</h4>
+        <div class="math"><span class="t" data-tip="Precision of class k: of all spectra predicted as k, the share that truly are k.">P<sub>k</sub></span> = <span class="frac"><span><span class="t" data-tip="True positives: spectra of class k predicted as k.">TP<sub>k</sub></span></span><span><span class="t" data-tip="True positives of class k.">TP<sub>k</sub></span> + <span class="t" data-tip="False positives: spectra of another class predicted as k.">FP<sub>k</sub></span></span></span>
+        &nbsp;&nbsp; <span class="t" data-tip="Recall of class k: of all spectra truly of class k, the share the model found.">R<sub>k</sub></span> = <span class="frac"><span><span class="t" data-tip="True positives of class k.">TP<sub>k</sub></span></span><span><span class="t" data-tip="True positives of class k.">TP<sub>k</sub></span> + <span class="t" data-tip="False negatives: spectra of class k predicted as another class.">FN<sub>k</sub></span></span></span></div></div>
+      <div class="eq"><h4>Macro-F1 (primary metric)</h4>
+        <div class="math"><span class="t" data-tip="Macro-F1: unweighted mean of the per-class F1 scores. Every class counts equally, regardless of its size.">F1<sub>macro</sub></span> = <span class="frac"><span>1</span><span><span class="t" data-tip="Number of classes; K = 5 in ESPset.">K</span></span></span> <span class="sum"><span class="op">Σ</span><span class="lim t" data-tip="Sum over the classes k = 1 … K.">k</span></span> <span class="frac"><span>2 <span class="t" data-tip="Precision of class k.">P<sub>k</sub></span> <span class="t" data-tip="Recall of class k.">R<sub>k</sub></span></span><span><span class="t" data-tip="Precision of class k.">P<sub>k</sub></span> + <span class="t" data-tip="Recall of class k.">R<sub>k</sub></span></span></span></div>
+        <p class="muted small">Weighted F1 replaces 1/K by the class share n<sub>k</sub>/N, so it is dominated by Normal.</p></div>
+      <div class="eq"><h4>Balanced accuracy and false-alarm rate</h4>
+        <div class="math"><span class="t" data-tip="Balanced accuracy: mean recall over the classes; a constant 'Normal' predictor scores 1/K = 0.20.">BA</span> = <span class="frac"><span>1</span><span><span class="t" data-tip="Number of classes (5).">K</span></span></span> <span class="sum"><span class="op">Σ</span><span class="lim">k</span></span> <span class="t" data-tip="Recall of class k.">R<sub>k</sub></span>
+        &nbsp;&nbsp; <span class="t" data-tip="False-alarm rate (Normal FPR): share of healthy spectra flagged as any fault.">FPR<sub>N</sub></span> = 1 − <span class="t" data-tip="Recall of the Normal class.">R<sub>Normal</sub></span></div></div>
+      <div class="eq"><h4>Forgetting and backward transfer (continual learning)</h4>
+        <div class="math"><span class="t" data-tip="Average forgetting: how far each earlier stage fell from its best score to the score after the last stage (0 = no forgetting).">F</span> = <span class="frac"><span>1</span><span><span class="t" data-tip="Number of stages; T = 3 in scenario S1.">T</span> − 1</span></span> <span class="sum"><span class="op">Σ</span><span class="lim t" data-tip="Every stage except the last.">j&lt;T</span></span> ( <span class="t" data-tip="Best score ever reached on stage j's classes, after any stage l before the last.">max<sub>l&lt;T</sub> a<sub>l,j</sub></span> − <span class="t" data-tip="Score on stage j's classes after training on the last stage T.">a<sub>T,j</sub></span> )</div>
+        <div class="math"><span class="t" data-tip="Backward transfer: mean change on earlier stages caused by later training; negative values mean forgetting.">BWT</span> = <span class="frac"><span>1</span><span>T − 1</span></span> <span class="sum"><span class="op">Σ</span><span class="lim">j&lt;T</span></span> ( <span class="t" data-tip="Score on stage j's classes after the last stage.">a<sub>T,j</sub></span> − <span class="t" data-tip="Score on stage j's classes right after learning stage j.">a<sub>j,j</sub></span> )</div></div>
     </div>
+    <div class="live" id="liveEq"></div>
+    <p class="muted small">Statistics: the pump is the unit of evidence. Methods are compared with a Friedman test over pump blocks, then paired Wilcoxon signed-rank tests with Holm correction (significance at corrected p &lt; 0.05). Leave-one-pump-out predictions of the 11 folds are pooled into one confusion matrix (6,032 spectra, each tested once).</p>
+  </div>
+</section>
+
+<!-- PARADIGMS -->
+<section id="paradigms" class="panel hscroll" data-title="Paradigms">
+  <div class="hs-head wrap"><h2 class="sec">Four paradigms under test</h2><p class="muted">Best macro-F1 of each paradigm under leave-one-pump-out: the test pump is never seen in training. Where the team study and the integrated benchmark both evaluated a paradigm, the higher result leads and the other is listed below it. Few-shot uses 5 labelled spectra of the test pump per class, so it is reported in its own setting.</p></div>
+  <div class="hs-track" id="hsTrack">
+    <article class="pcard"><div class="pnum">01</div><h3>Classical ML</h3><p>Random Forest and XGBoost on the 7 features provided with ESPset, on 6 harmonic peak amplitudes, and on both (13 features).</p><div class="pmetric"><span data-count="0.733">–</span><small>macro-F1, XGBoost on the 7 provided features · integrated benchmark (seed 0)</small></div><p class="pm2"><b>0.727</b> macro-F1, same model and features · classical-ML study, independent implementation (table below)</p><p class="note">Train: 10 pumps · Test: the 11th pump.</p><a class="plink" href="#t-classical">Details →</a></article>
+    <article class="pcard"><div class="pnum">02</div><h3>Transformers</h3><p>Encoder-only Transformers that read the spectrum as a sequence of patches: a pure encoder, a CNN–Transformer hybrid, and two published recipes (Ding-TF, SAP-TF).</p><div class="pmetric"><span data-count="0.578">–</span><small>macro-F1, SAP-TF without pre-training</small></div><p class="pm2"><b>0.435</b> macro-F1, Transformer on 20 spectrum tokens · integrated benchmark (seed 0)</p><p class="note">Train: 10 pumps · Test: the 11th pump.</p><a class="plink" href="#t-transformers">Details →</a></article>
+    <article class="pcard"><div class="pnum">03</div><h3>Few-shot learning</h3><p>Learns the condition of a new pump from 5 labelled spectra per class (5-shot), using an embedding trained episodically on the other pumps.</p><div class="pmetric"><span data-count="0.805">–</span><small>macro-F1, few-shot model, 5-shot on the held-out pump · few-shot study</small></div><p class="pm2"><b>0.487</b> macro-F1, best meta-learner of the integrated benchmark (prototypical network, Transformer encoder, 5-shot); TEML with the IIO loss: 0.330</p><p class="note">Train: episodes from 10 pumps · Test: the 11th pump, 5 labelled spectra per class.</p><a class="plink" href="#t-fewshot">Details →</a></article>
+    <article class="pcard hot"><div class="pnum">04</div><h3>Continual learning</h3><p>Classes arrive in stages (Normal, Unbalance, Faulty sensor → Rubbing → Misalignment) and the model must learn each new fault without forgetting the earlier ones. Two studies: a 26-method benchmark and the integrated benchmark.</p><div class="pmetric"><span data-count="0.679">–</span><small>macro-F1, iCaRL after 3 stages · integrated benchmark (45 features, memory M = 200, 3 seeds); Misalignment recall 85 %</small></div><p class="pm2"><b>0.567</b> macro-F1, iCaRL · 26-method benchmark (7 features, memory M = 50, 5 seeds)</p><p class="note">Train: 10 pumps, 3 stages · Test: the 11th pump after every stage.</p><a class="plink" href="#t-cl">Details →</a></article>
+  </div>
+</section>
+
+<!-- CLASSICAL (team) -->
+<section id="t-classical" class="panel light" data-title="Classical ML">
+  <div class="wrap">
+    <h2 class="sec">Classical machine learning on engineered features</h2>
+    <p class="muted">Random Forest <a class="cite" href="#refs" data-ref="4"></a> and XGBoost <a class="cite" href="#refs" data-ref="5"></a> (class-weighted) on three feature sets: <b>A</b>, the 7 indicators provided with ESPset (median amplitude over 0.08–0.13X, RMS and median over 0.98–1.02X, amplitudes at 1X and 2X, and the coefficients a, b of an exponential fit e<sup>aA+b</sup> to the spectrum up to 0.4X; X = running frequency); <b>B</b>, the peak amplitudes at 0.5X, 1X, 1.5X, 2X, 3X and 4X, following Rodrigues et al. (2023) <a class="cite" href="#refs" data-ref="3"></a>; and <b>A+B</b>, all 13. Results are leave-one-pump-out: 11 models, each tested on the pump it never saw.</p>
+    <div class="two">
+      <div><h3 class="sub">Leave-one-pump-out, pooled over 11 folds</h3><div class="tblwrap" id="tcTable"></div>
+        <p class="muted small">Normal FPR: share of healthy spectra flagged as a fault. Highlighted: highest macro-F1.</p></div>
+      <div><h3 class="sub">Reference paper (Rodrigues et al., 2023 <a class="cite" href="#refs" data-ref="3"></a>)</h3><div class="tblwrap" id="tcPaper"></div>
+        <p class="muted small">Paper values as quoted in the classical-ML study.</p>
+        <div class="callout">The reference paper reports 91.47 % accuracy on a random split, in which spectra of the same pump appear in training and test. It reports no pump-held-out result, so the two columns are not directly comparable: the right column is the stricter test.</div></div>
+    </div>
+    <h3 class="sub">Why the trees are explainable: feature importance (XGBoost, feature set A)</h3>
+    <figure class="fig"><img src="fig/classical_importance.png" alt="XGBoost feature importance: gain on the training folds and permutation importance on the unseen pump" loading="lazy">
+      <figcaption>Left: gain importance on the training folds. Right: permutation importance on the held-out pumps, i.e. the drop in macro-F1 when one feature is shuffled. Each input is a named physical quantity, so the model's behaviour can be attributed to measurable spectral properties: the 1X peak dominates on unseen pumps, followed by the RMS over 0.98–1.02X, the 2X peak and the fitted coefficients b and a.</figcaption></figure>
+  </div>
+</section>
+
+<!-- TRANSFORMERS (team) -->
+<section id="t-transformers" class="panel" data-title="Transformers">
+  <div class="wrap">
+    <h2 class="sec">Transformers on the full spectrum</h2>
+    <p class="muted">All models are encoder-only Transformers <a class="cite" href="#refs" data-ref="7"></a>: the 12,103-bin spectrum (log1p, StandardScaler fitted on training data only) is cut into patches that act as tokens, a learnable [CLS] token and positional embeddings are added, and the [CLS] output feeds a 5-class head. All results below are leave-one-pump-out. The encoder and the first hybrid were development versions on a stratified 70/15/15 split of all spectra; their final versions (pure Transformer, hybrid v2) were retrained and evaluated pump-wise, and only those are reported.</p>
+    <div class="tblwrap" id="ttfModels"></div>
+    <div class="eqgrid">
+      <div class="eq"><h4>Patch tokens with a class token</h4>
+        <div class="math"><span class="t" data-tip="Input sequence to the first encoder layer: one [CLS] token followed by the N embedded spectrum patches.">z<sub>0</sub></span> = [ <span class="t" data-tip="Learnable [CLS] token; its final state summarises the whole spectrum and feeds the classification head.">x<sub>cls</sub></span> ; <span class="t" data-tip="i-th patch: a slice of P consecutive spectrum bins (P = 16 gives N = 757 patches for 12,103 bins after padding).">x<sub>p</sub><sup>1</sup></span><span class="t" data-tip="Learned linear projection from a patch of P bins to the model width d = 64.">E</span> ; … ; <span class="t" data-tip="Last patch of the spectrum.">x<sub>p</sub><sup>N</sup></span>E ] + <span class="t" data-tip="Learned positional embeddings: tell the encoder where in the spectrum (which order of running speed) each patch lies.">E<sub>pos</sub></span></div></div>
+      <div class="eq"><h4>Scaled dot-product attention (per head)</h4>
+        <div class="math">Attention(<span class="t" data-tip="Queries: what each patch is looking for (Q = Z W_Q).">Q</span>, <span class="t" data-tip="Keys: what each patch offers for comparison (K = Z W_K).">K</span>, <span class="t" data-tip="Values: the information each patch contributes (V = Z W_V).">V</span>) = <span class="t" data-tip="Row-wise softmax: turns similarity scores into attention weights that sum to 1 for each patch.">softmax</span>( <span class="frac"><span>Q<span class="t" data-tip="Transposed keys: QKᵀ holds the similarity of every pair of patches.">K<sup>T</sup></span></span><span><span class="t" data-tip="Square root of the per-head key dimension (d_k = 64 / 4 heads = 16); keeps the scores in a stable range.">√d<sub>k</sub></span></span></span> ) V</div>
+        <p class="muted small">4 heads run in parallel and are concatenated; every patch can attend to every other patch, e.g. 1X to 2X.</p></div>
+    </div>
+    <h3 class="sub">Confusion matrices and per-class scores</h3>
+    <div class="tabs" id="ttfTabs"></div>
+    <div class="kpi5" id="ttfKpi"></div>
+    <div class="two">
+      <div class="tblwrap" id="ttfCM"></div>
+      <div class="chartbox"><canvas id="ttfF1"></canvas></div>
+    </div>
+    <div class="callout">Accuracy and macro-F1 diverge because Normal is 79.6 % of ESPset: the hybrid v2 reaches 82.68 % accuracy yet detects none of the 70 Misalignment spectra, and the pure Transformer finds 1 of 70.</div>
+    <div class="two">
+      <div><h3 class="sub">Pure Transformer, fold by fold</h3><div class="chartbox"><canvas id="ttfFolds"></canvas></div>
+        <p class="muted small">Accuracy spans 64.13 % (pump 4) to 90.67 % (pump 2). "All 5 classes" counts classes absent from a pump as F1 = 0; "present" averages only the classes that pump has.</p></div>
+      <div><h3 class="sub">Two published recipes, same protocol</h3><div class="tblwrap" id="ttfRecipes"></div>
+        <p class="muted small">Ding-TF follows Ding et al. (2022) <a class="cite" href="#refs" data-ref="8"></a>, 6 layers, 8 heads, trained on labels. SAP-TF follows Gialis et al. (2026) <a class="cite" href="#refs" data-ref="9"></a>: self-supervised pre-training on folded spectra of the training pumps, then fine-tuning. Pre-training on the same 10 training pumps lowered macro-F1 from 0.578 to 0.474.</p></div>
+    </div>
+    <h3 class="sub">Where the Transformers look: class-token attention on unseen pumps</h3>
+    <figure class="fig dark"><img src="fig/transformer_attention.png" alt="Class-token attention over the order axis for Ding-TF and SAP-TF, per true class" loading="lazy">
+      <figcaption>Attention of the [CLS] token over the 0–4X order axis, averaged per true class on the held-out pumps. Without hand-crafted features, both recipes concentrate on 1X (running speed); Ding-TF also attends to 0.5X and the sub-synchronous region.</figcaption></figure>
+    <div class="callout"><b>Interpretation.</b> With about 121,000–125,000 trainable parameters and only 10 training pumps per fold, the encoders fit pump-specific patterns that do not transfer to the held-out pump (over-fitting). Pre-training on the same pumps did not help, which suggests that the number of pumps, rather than the architecture, limits performance.</div>
+  </div>
+</section>
+
+<!-- FEW-SHOT (team) -->
+<section id="t-fewshot" class="panel light" data-title="Few-shot">
+  <div class="wrap">
+    <h2 class="sec">Few-shot adaptation to a new pump</h2>
+    <p class="muted">Question: when a pump is commissioned and an engineer labels K spectra per condition (K = 1 or 5), how much of the performance lost on an unseen pump is recovered? Protocol: leave-one-pump-out; for the held-out pump, K samples per class form the support set (10 random draws per pump), the remaining samples are the queries; results are pooled over 11 pumps × 10 draws. Episodes for training are drawn only from the 10 training pumps; the held-out pump supplies only the support set and the queries. A Random Forest given exactly the same support samples is the reference.</p>
     <div class="two">
       <div>
-        <div class="tabs" id="lbProt"></div>
-        <div class="tabs" id="lbMetric"></div>
-        <div class="chartbox tall"><canvas id="lbChart"></canvas></div>
+        <h3 class="sub">Model</h3>
+        <p class="muted small">Encoder 7 → 64 → 64 → 32 trained episodically (prototypical loss, Snell et al. 2017 <a class="cite" href="#refs" data-ref="10"></a>) on single-pump episodes; 3-seed ensemble; logistic regression (LR) on the 32-d embedding trained on the 10 training pumps plus the K support samples (support weight 3); prior correction τ = 0.5 towards the Normal-heavy class prior.</p>
+        <div class="eq" style="margin:14px 0"><h4>Prototypical classification (Snell et al., 2017)</h4>
+          <div class="math"><span class="t" data-tip="Prototype of class k: mean embedding of its support samples.">c<sub>k</sub></span> = <span class="frac"><span>1</span><span>|<span class="t" data-tip="Support set of class k: the K labelled spectra of that class.">S<sub>k</sub></span>|</span></span> <span class="sum"><span class="op">Σ</span><span class="lim">x<sub>i</sub> ∈ S<sub>k</sub></span></span> <span class="t" data-tip="Embedding network f_φ: maps the 7 features to a 32-d vector (7 → 64 → 64 → 32).">f<sub>φ</sub></span>(<span class="t" data-tip="A labelled support sample of class k.">x<sub>i</sub></span>)
+          &nbsp;&nbsp; <span class="t" data-tip="Predicted probability that query x belongs to class k.">p(y = k | x)</span> ∝ exp( − <span class="t" data-tip="Squared Euclidean distance between the query embedding and the class-k prototype.">‖f<sub>φ</sub>(x) − c<sub>k</sub>‖²</span> )</div>
+          <p class="muted small">The final model replaces the nearest-prototype rule with logistic regression on f<sub>φ</sub>(x), which scored higher: with no support samples it reached 0.768, above the 5-shot global prototypes (0.755).</p></div>
+        <div class="tblwrap" id="tfsMain"></div>
+        <div class="callout">At 5-shot the few-shot model (0.805) and the Random Forest with the same samples (0.812) differ by 0.007 macro-F1, which the few-shot study treats as a tie rather than an improvement.</div>
+      </div>
+      <div><div class="chartbox tall"><canvas id="tfsLadder"></canvas></div>
+        <p class="muted small">Most of the gain comes from knowing which conditions the pump can have (+0.061); the 5 labelled samples add +0.028, mainly through balanced accuracy and Misalignment recall.</p></div>
+    </div>
+    <div class="two">
+      <div><h3 class="sub">Ablation: how the final model was reached</h3><div class="tblwrap" id="tfsVersions"></div>
+        <h3 class="sub">Per-class scores, Random Forest + 5 samples (separate run, 3 support draws, macro-F1 0.816)</h3><div class="tblwrap" id="tfsClass"></div>
+        <p class="muted small">Rubbing precision is 0.47. If Rubbing and Misalignment both reached F1 0.75, macro-F1 would be about 0.86.</p></div>
+      <div><h3 class="sub">Limitations</h3><ul class="muted small">
+        <li>τ was chosen from a small set of values on the same 11 pumps.</li>
+        <li>Rubbing remains the weakest class (F1 0.58): about 630 healthy spectra are predicted as Rubbing.</li></ul></div>
+    </div>
+
+    <div class="subblock">
+      <h3 class="sub">Meta-learning after TEML (Li et al., 2025) <a class="cite" href="#refs" data-ref="11"></a>, integrated benchmark</h3>
+      <div class="two">
+        <div>
+          <p class="muted small">Re-implementation of Transformer-enhanced meta-learning on ESPset: the 0–4X spectrum, resampled to 400 bins, is cut into η = 20 tokens; a [CLS] token and positional encodings are added and a multi-head encoder maps the sequence to a 64-d embedding. Training is episodic (5-way, 5-shot) on the training pumps with the paper's IIO metric loss (intra-class compactness plus an inter-class margin); classification picks the nearest class prototype. Settings: FS1 fleet prototypes, FS2 new pump 5-shot, FS3 novel fault 5-shot; 3 seeds.</p>
+          <canvas id="tokenCanvas" class="tokenCanvas"></canvas>
+          <div class="tabs" id="fsTabs"></div>
+          <p id="fsDesc" class="muted small"></p>
+        </div>
+        <div><div class="chartbox tall"><canvas id="fsChart"></canvas></div><p class="muted small" id="fsNote"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTINUAL-LEARNING BENCHMARK (team) -->
+<section id="t-cl" class="panel" data-title="CL benchmark">
+  <div class="wrap">
+    <h2 class="sec">Continual-learning benchmark: 26 methods</h2>
+    <p class="muted">Scenario S1 (class-incremental): stage 0 Normal, Unbalance, Faulty sensor → stage 1 Rubbing → stage 2 Misalignment. Stages are built from the training pumps only; after each stage the model sees only the current stage plus its own memory (M = 50 spectra) and is scored on the held-out pump for every class seen so far. Every method received the same tuning budget (20 random-search trials on validation pumps, frozen before testing) and 5 seeds (42, 66, 2024, 3407, 6546); about 10,000 runs in total.</p>
+    <div class="stages">
+      <div class="stage s0"><b>Stage 0 · 4,719 training spectra (fold 1)</b><span>Normal · Unbalance · Faulty sensor</span></div>
+      <div class="arrow"></div>
+      <div class="stage s1"><b>Stage 1 · 244 training spectra (fold 1)</b><span>Rubbing</span></div>
+      <div class="arrow"></div>
+      <div class="stage s2"><b>Stage 2 · Misalignment</b><span>the rarest class (70 spectra in 2 pumps) arrives last</span></div>
+    </div>
+    <div class="callout">Statistics: the pump is the unit of evidence. Friedman test over 26 methods × 11 pump blocks (χ² = 214.82, p = 4.2 × 10⁻³²), then paired Wilcoxon signed-rank tests against Experience Replay with Holm correction; a method is "better" or "worse" only if the corrected p &lt; 0.05.</div>
+    <div class="two">
+      <div>
+        <div class="tabs" id="tclMetric"></div>
+        <div class="tabs" id="tclColor"></div>
+        <div class="legend" id="tclLegend"></div>
+        <div class="chartbox" style="height:640px"><canvas id="tclBoard"></canvas></div>
       </div>
       <div>
-        <h3 class="sub">Forgetting, in one picture (R matrix, P3)</h3>
-        <p class="muted small">Row = after stage i, column = recall on stage j's classes.</p>
-        <div class="tabs" id="rmTabs"></div>
-        <div id="rmGrid" class="rmGrid"></div>
-        <h3 class="sub">Overall quality vs the rarest fault</h3>
-        <div class="chartbox"><canvas id="paretoChart"></canvas></div>
+        <h3 class="sub">Robustness: macro-F1 under other protocols and scenarios</h3>
+        <div class="tblwrap" id="tclRobust"></div>
+        <p class="muted small">P4 leave-3-pumps-out · P5 25 % of training data · S3 domain-incremental (pump groups) · S5 online stream, batch 10, blurred boundaries · P7 5 labelled spectra per class of the test pump. P4 and P5 have too few blocks for significance tests.</p>
+        <div class="chartbox"><canvas id="tclMem"></canvas></div>
+      </div>
+    </div>
+    <h3 class="sub">Full results (S1, leave-one-pump-out)</h3>
+    <div class="tblwrap" id="tclTable"></div>
+    <p class="muted small">P3 values pool the 11 held-out pumps (6,032 spectra) per seed and average 5 seeds (± sd over seeds). P2: mean of 4 folds × 5 seeds. Fidelity: FAITHFUL = published algorithm; ADAPTED = same core idea fitted to ESPset; INSPIRED-BY = only the idea is borrowed.</p>
+    <div class="grid3">
+      <div><h3 class="sub">Input representation</h3><div class="chartbox"><canvas id="tclInput"></canvas></div>
+        <p class="muted small">Every non-tabular score is worse than tabular (Holm p &lt; 0.05) except fine-tuning. Hyper-parameters were tuned on tabular inputs and reused.</p></div>
+      <div><h3 class="sub">Class-imbalance strategies (2 seeds)</h3><div class="tblwrap" id="tclImb"></div>
+        <p class="muted small">LDAM on ER lifts Misalignment recall to 0.964 but drops Rubbing recall to 0.033.</p></div>
+      <div><h3 class="sub">Limitations</h3><ul class="muted small">
+        <li>Tuning pumps (P2 fold 0) hold 0 Misalignment spectra, so tuning cannot reward learning stage 2; 8 of 26 methods never predict at least one class.</li>
+        <li>Architecture methods are simplified (no pruning, no balanced fine-tuning) and run on the tabular MLP only.</li>
+        <li>No temporal split: ESPset has no timestamps (lag-1 autocorrelation within pumps ≈ −0.005).</li></ul></div>
+    </div>
+    <h3 class="sub">Audit of the paper-derived methods</h3>
+    <div class="tblwrap" id="tclAudit"></div>
+
+    <div class="subblock">
+      <h3 class="sub">Integrated benchmark: prototype and streaming classifiers on 45 spectral features</h3>
+      <p class="muted small">A second implementation of scenario S1 on 45 features per spectrum: the 7 provided features plus 38 computed from the spectrum (log peak and band RMS at 0.5X, 1X, 1.5X, 2X, 2.5X, 3X and 4X; 8 noise floors between harmonics; 6 harmonic-to-1X ratios; 2 signal-to-floor ratios at 1X and 2X; total and sub-synchronous RMS; harmonic energy share; spectral centroid, spread, entropy, skewness and kurtosis), replay memory M = 200, 3 seeds, and methods not in the 26-method study: SLDA (streaming linear discriminant analysis) <a class="cite" href="#refs" data-ref="13"></a>, Replay-LGBM, ER with class-balanced memory and balanced fine-tuning (ER-CB-BFT). Absolute scores differ from the 26-method study because inputs, memory and tuning differ; in both studies iCaRL is the highest-scoring continual-learning method (in this benchmark it even exceeds the joint MLP, 0.679 vs 0.662), and the regularisation-only methods EWC and LwF are among the lowest.</p>
+      <div class="two">
+        <div>
+          <div class="tabs" id="lbProt"></div>
+          <div class="tabs" id="lbMetric"></div>
+          <div class="chartbox tall"><canvas id="lbChart"></canvas></div>
+        </div>
+        <div>
+          <h3 class="sub">Forgetting matrix (P3)</h3>
+          <p class="muted small">Row: after stage i. Column: recall on the classes of stage j.</p>
+          <div class="tabs" id="rmTabs"></div>
+          <div id="rmGrid" class="rmGrid"></div>
+          <h3 class="sub">Macro-F1 vs Misalignment recall</h3>
+          <div class="chartbox"><canvas id="paretoChart"></canvas></div>
+        </div>
+      </div>
+      <div class="grid3">
+        <div><h3 class="sub">P7: calibration on the new pump</h3><div class="chartbox"><canvas id="p7Chart"></canvas></div></div>
+        <div><h3 class="sub">P5: less training data</h3><div class="chartbox"><canvas id="p5Chart"></canvas></div></div>
+        <div><h3 class="sub">Replay-memory size</h3><div class="chartbox"><canvas id="bufChart"></canvas></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- P7 + robustness -->
-<section id="calib" class="panel light" data-title="New pump">
-  <div class="wrap two">
-    <div>
-      <h2 class="sec">A new pump, five labelled samples</h2>
-      <p class="muted">P7: calibrate on 5 samples per condition from the new pump, test on the rest. The biggest honest gain in the study.</p>
-      <div class="chartbox tall"><canvas id="p7Chart"></canvas></div>
-    </div>
-    <div>
-      <h3 class="sub">Less data (P5)</h3>
-      <div class="chartbox"><canvas id="p5Chart"></canvas></div>
-      <h3 class="sub">Memory budget</h3>
-      <div class="chartbox"><canvas id="bufChart"></canvas></div>
-    </div>
-  </div>
-</section>
 
-<!-- FEW-SHOT -->
-<section id="fewshot" class="panel" data-title="Few-shot">
-  <div class="wrap two">
-    <div>
-      <h2 class="sec">TEML: Transformer-enhanced meta-learning</h2>
-      <p class="muted">The spectrum (0–4X, 400 bins) is cut into η = 20 tokens. A class token is prepended, positions are added, and a multi-head encoder maps it to a 64-d embedding. Training is episodic (5-way, 5-shot). Classification picks the nearest class prototype.</p>
-      <canvas id="tokenCanvas" class="tokenCanvas"></canvas>
-      <div class="tabs" id="fsTabs"></div>
-      <p id="fsDesc" class="muted small"></p>
+<!-- COMPARISON -->
+<section id="compare" class="panel light" data-title="Comparison">
+  <div class="wrap">
+    <h2 class="sec">Macro-F1 across paradigms and models</h2>
+    <p class="muted">Leave-one-pump-out, 11 held-out pumps pooled. Colour gives the paradigm; hover a bar for the full model name. The tabs separate the settings by how many labelled spectra of the test pump a model may use; compare bars only within one tab.</p>
+    <div class="tabs" id="cmpTabs"></div>
+    <div class="chartbox tall"><canvas id="cmpChart"></canvas></div>
+    <div class="two">
+      <div><h3 class="sub">Misalignment recall across paradigms (70 spectra, 2 pumps)</h3><div class="chartbox"><canvas id="cmpMis"></canvas></div></div>
+      <div><h3 class="sub">Model abbreviations</h3><div class="tblwrap" id="cmpGloss"></div></div>
     </div>
-    <div>
-      <div class="chartbox tall"><canvas id="fsChart"></canvas></div>
-      <p class="muted small" id="fsNote"></p>
-    </div>
+    <h3 class="sub">Results per held-out pump</h3>
+    <p class="muted small">Integrated benchmark, leave-one-pump-out, mean of 3 seeds. Select the pump that was held out; macro-F1 averages the classes present in that pump, and recall columns appear only for faults the pump contains. Pumps 4 and 9 are the only pumps with Misalignment.</p>
+    <div id="pumpX" class="pumpX"></div>
   </div>
 </section>
 
 <!-- MLOPS -->
-<section id="mlops" class="panel light" data-title="MLOps">
+<section id="mlops" class="panel" data-title="Deployment">
   <div class="wrap">
-    <h2 class="sec">From notebook to production: cost of every paradigm</h2>
-    <p class="muted">Each model was exported to ONNX and timed in ONNX Runtime (1 CPU thread). Quality is leave-one-pump-out.</p>
+    <h2 class="sec">Deployment cost of each paradigm</h2>
+    <p class="muted">Models of the integrated benchmark exported to ONNX and timed in ONNX Runtime (1 CPU thread). Quality is leave-one-pump-out, seed 0. Inputs: 7 provided features plus 38 features computed from the spectrum (classical and continual models), or the 0–4X spectrum resampled to 400 bins and cut into 20 tokens (sequence models).</p>
     <div class="mlopsGrid" id="mlopsGrid"></div>
     <div class="two">
       <div class="chartbox"><canvas id="latChart"></canvas></div>
@@ -188,7 +363,7 @@
 <section id="control" class="panel control" data-title="Control room">
   <div class="wrap">
     <div class="crHead">
-      <h2 class="sec">Industrial control room</h2>
+      <h2 class="sec">Monitoring control room</h2>
       <div class="crControls">
         <label>Pump <select id="crPump"></select></label>
         <label>Model <select id="crModel"><option value="lgbm">Joint LightGBM (classical)</option><option value="icarl" selected>iCaRL (continual)</option><option value="slda">SLDA (continual)</option></select></label>
@@ -197,9 +372,9 @@
         <button id="crLive" class="btn ghost small" title="Connect to the FastAPI service on ws://localhost:8000">Live API</button>
       </div>
     </div>
-    <p class="muted small" id="crSource">Replay of real leave-one-pump-out predictions: the model never trained on the pump it is watching. ESPset has no timestamps, so samples play in a seeded random order.</p>
+    <p class="muted small" id="crSource">Replay of real leave-one-pump-out predictions: the model never trained on the pump it is watching. ESPset has no timestamps, so spectra are replayed in a seeded random order.</p>
     <div class="crGrid">
-      <div class="crPanel big"><div class="crTitle">Live spectrum <span id="crSeq"></span></div><canvas id="crSpec"></canvas></div>
+      <div class="crPanel big"><div class="crTitle">Spectrum <span id="crSeq"></span></div><canvas id="crSpec"></canvas></div>
       <div class="crPanel status"><div class="crTitle">Diagnosis</div>
         <div id="crLamp" class="lamp"></div><div id="crPred" class="crPred">–</div><div id="crTrue" class="muted small">–</div>
         <div class="gauges"><div class="gauge"><canvas id="g1"></canvas><span>1X peak</span></div><div class="gauge"><canvas id="g2"></canvas><span>2X peak</span></div></div>
@@ -208,7 +383,7 @@
         <div class="kpis"><div><b id="kAcc">–</b><span>accuracy</span></div><div><b id="kAlerts">0</b><span>alerts</span></div><div><b id="kMiss">0</b><span>missed faults</span></div><div><b id="kFalse">0</b><span>false alarms</span></div></div>
         <div id="crConf" class="crConf"></div>
       </div>
-      <div class="crPanel"><div class="crTitle">Latent map (t-SNE, iCaRL embedding)</div><canvas id="crTsne"></canvas></div>
+      <div class="crPanel"><div class="crTitle">Embedding map (t-SNE of the iCaRL feature space)</div><canvas id="crTsne"></canvas></div>
       <div class="crPanel feed"><div class="crTitle">Alert feed</div><ul id="crFeed"></ul></div>
     </div>
   </div>
@@ -217,27 +392,50 @@
 <!-- END -->
 <section id="end" class="panel light" data-title="Conclusions">
   <div class="wrap">
-    <h2 class="sec">What we learned</h2>
+    <h2 class="sec">Conclusions</h2>
     <div class="concl">
-      <div><span>1</span><p><b>The split decides the score.</b> Random splits inflate macro-F1 by up to 0.27. Report leave-one-pump-out.</p></div>
-      <div><span>2</span><p><b>Trees are the strongest single model</b> on common faults: macro-F1 0.73, accuracy 90%.</p></div>
-      <div><span>3</span><p><b>Continual learners catch the rare fault:</b> iCaRL and SLDA find 85% of Misalignment on unseen pumps; joint training finds 46%.</p></div>
-      <div><span>4</span><p><b>Five labelled samples from a new pump</b> lift accuracy to 94% and macro-F1 to 0.83 (LightGBM, few-shot study).</p></div>
-      <div><span>5</span><p><b>Every model ships:</b> 10 ONNX exports, a FastAPI service at about 3 ms per request, and this control room.</p></div>
+      <div><span>1</span><p><b>Every result is measured on pumps the model never saw.</b> Leakage-aware cross-validation assigns whole pumps to training or test before any spectrum is drawn, so the scores estimate performance on a new installation.</p></div>
+      <div><span>2</span><p><b>Classical trees on the 7 provided features lead without adaptation:</b> XGBoost reaches macro-F1 0.727–0.733 and accuracy 90.3–90.8 % on unseen pumps in two independent implementations.</p></div>
+      <div><span>3</span><p><b>Transformers locate the 1X region without hand-made features, but over-fit 10 training pumps:</b> the best reaches 0.578; the pure and CNN-hybrid encoders reach 0.493 and 0.464 and find 1 and 0 of the 70 Misalignment spectra.</p></div>
+      <div><span>4</span><p><b>A few labelled spectra of the new pump help more than a new architecture:</b> with 5 per class, the few-shot model (0.805) and a Random Forest (0.812) tie, up from 0.723; LightGBM <a class="cite" href="#refs" data-ref="6"></a> on the 45 features reaches 0.825 in the integrated benchmark.</p></div>
+      <div><span>5</span><p><b>Continual learning adds faults without retraining:</b> in the integrated benchmark (45 features, memory of 200 spectra) iCaRL <a class="cite" href="#refs" data-ref="12"></a> reaches 0.679 after three stages and finds 85 % of Misalignment; in the 26-method benchmark (7 features, memory of 50) iCaRL reaches 0.567 against a joint upper bound of 0.671. Replay methods such as GDumb (76 %) and iCaRL (67 %) recover most Misalignment spectra, while SI and online EWC <a class="cite" href="#refs" data-ref="14"></a> never predict it.</p></div>
+      <div><span>6</span><p><b>The limit is the data:</b> with 11 pumps, Rubbing and Misalignment keep macro-F1 at or below 0.83 in every setting. Data from more pumps, rather than larger models, is the most promising next step.</p></div>
     </div>
-    <p class="muted small foot">All figures on this page are generated from the project's result files (about 6,900 training runs). Code: espcl package · Service: FastAPI + ONNX Runtime · Site: three.js, GSAP, Chart.js.</p>
+    <h3 class="sub">Workstreams</h3>
+    <div class="grid3 wsgrid">
+      <div class="ws"><b>Classical ML</b><p>Random Forest and XGBoost on three feature sets, reproduction of Rodrigues et al. (2023), feature-importance analysis.</p><a href="#t-classical">Section →</a></div>
+      <div class="ws"><b>Transformers</b><p>Encoder-only, CNN–Transformer hybrid, pure Transformer, Ding-TF and SAP-TF recipes; attention analysis.</p><a href="#t-transformers">Section →</a></div>
+      <div class="ws"><b>Few-shot learning</b><p>Episodic embedding with prior-corrected logistic regression; 1- and 5-shot adaptation to a new pump.</p><a href="#t-fewshot">Section →</a></div>
+      <div class="ws"><b>Continual learning</b><p>26-method class-incremental benchmark with statistical testing, robustness, memory and imbalance studies.</p><a href="#t-cl">Section →</a></div>
+      <div class="ws"><b>Integrated benchmark</b><p>Common pipeline on 45 features, TEML meta-learning, P5/P7 protocols, ONNX deployment profile and monitoring control room.</p><a href="#mlops">Section →</a></div>
+    </div>
+    <p class="muted small foot">Every figure on this page is read from the project's result files: the team's experiment reports and slides (classical ML, Transformers, few-shot, continual-learning benchmark) and the integrated benchmark's result tables. Site: three.js, GSAP, Chart.js.</p>
+  </div>
+</section>
+
+<!-- REFERENCES -->
+<section id="refs" class="panel refs" data-title="References">
+  <div class="wrap">
+    <h2 class="sec">References</h2>
+    <ol class="reflist" id="refList"></ol>
   </div>
 </section>
 </main>
 
+<div id="tip" class="eqtip" role="tooltip"></div>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="data.js"></script>
-<script src="js/hero.js"></script>
-<script src="js/charts.js"></script>
-<script src="js/control.js"></script>
-<script src="js/main.js"></script>
+<script src="data.js?v=20261214j"></script>
+<script src="team-data.js?v=20261214j"></script>
+<script src="js/hero.js?v=20261214j"></script>
+<script src="js/charts.js?v=20261214j"></script>
+<script src="js/dataset.js?v=20261214j"></script>
+<script src="js/team.js?v=20261214j"></script>
+<script src="js/control.js?v=20261214j"></script>
+<script src="pump-data.js?v=20261214j"></script>
+<script src="js/extras.js?v=20261214j"></script>
+<script src="js/main.js?v=20261214j"></script>
 </body>
 </html>

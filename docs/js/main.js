@@ -50,7 +50,18 @@
     gsap.to(o, { v, duration: 1.8, ease: "power3.out", onUpdate: () => el.textContent = o.v.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf });
   }
   document.querySelectorAll("#numbers [data-count]").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 85%", onEnter: () => count(el) }));
-  gsap.from("#numbers .stat", { y: 50, opacity: 0, stagger: .12, duration: .8, ease: "power3.out", scrollTrigger: { trigger: "#numbers .stats", start: "top 80%" } });
+  gsap.from("#numbers .gbox", { y: 50, opacity: 0, stagger: .08, duration: .8, ease: "power3.out", scrollTrigger: { trigger: "#numbers .glance", start: "top 85%" } });
+  ScrollTrigger.create({ trigger: "#numbers", start: "top 80%", once: true, onEnter: () => Dataset.init() });
+  Team.sections.forEach(id => ScrollTrigger.create({ trigger: "#" + id, start: "top 85%", once: true, onEnter: () => Team.init(id) }));
+
+  // equation tooltips: hover (or tap) any symbol
+  const tipEl = document.getElementById("tip");
+  document.querySelectorAll(".t[data-tip]").forEach(el => {
+    const show = e => { tipEl.textContent = el.dataset.tip; tipEl.classList.add("on"); const r = el.getBoundingClientRect(); const w = Math.min(320, window.innerWidth - 20); tipEl.style.maxWidth = w + "px"; let x = r.left + r.width / 2 - tipEl.offsetWidth / 2; x = Math.max(10, Math.min(window.innerWidth - tipEl.offsetWidth - 10, x)); tipEl.style.left = x + "px"; tipEl.style.top = (r.top - tipEl.offsetHeight - 10 < 60 ? r.bottom + 10 : r.top - tipEl.offsetHeight - 10) + "px"; el.classList.add("hot"); };
+    const hide = () => { tipEl.classList.remove("on"); el.classList.remove("hot"); };
+    el.addEventListener("mouseenter", show); el.addEventListener("mouseleave", hide); el.addEventListener("click", show);
+  });
+  window.addEventListener("scroll", () => tipEl.classList.remove("on"), { passive: true });
 
   // horizontal paradigms
   const track = document.getElementById("hsTrack");
@@ -68,7 +79,7 @@
   gsap.from(".pcard", { y: 80, opacity: 0, rotateX: -15, stagger: .12, duration: .9, ease: "power3.out", scrollTrigger: { trigger: "#paradigms", start: "top 70%" } });
 
   // reveals for headings and boxes
-  gsap.utils.toArray("h2.sec, .chartbox, .stages > *, .concl > div, .crPanel, .splitStage").forEach(el => {
+  gsap.utils.toArray("h2.sec, .chartbox, .stages > *, .crPanel, .splitStage, .eq, .tblwrap, .callout").forEach(el => {
     gsap.from(el, { y: 40, opacity: 0, duration: .8, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
   });
   gsap.from(".stages .arrow", { scaleX: 0, transformOrigin: "left", stagger: .3, duration: .6, scrollTrigger: { trigger: ".stages", start: "top 80%" } });
@@ -79,7 +90,7 @@
 
   // hash links: init charts for the destination before jumping
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", () => {
-    const id = a.getAttribute("href").slice(1); if (Charts.sections.includes(id)) Charts.init(id); if (id === "control") Control.init && !Control.st.started && Control.init();
+    const id = a.getAttribute("href").slice(1); if (Charts.sections.includes(id)) Charts.init(id); if (Team.sections.includes(id)) Team.init(id); if (id === "numbers") Dataset.init(); if (id === "control") Control.init && !Control.st.started && Control.init();
   }));
   window.addEventListener("load", () => ScrollTrigger.refresh());
 })();

@@ -95,7 +95,7 @@ window.Control = (function () {
   function confusionHTML() {
     if (!st.conf) return "";
     const head = "<tr><th></th>" + CLS.map((c, j) => `<th title="${c}">${c.split(" ")[0].slice(0, 4)}</th>`).join("") + "</tr>";
-    const body = st.conf.map((row, i) => row.some(v => v) ? `<tr><th>${CLS[i].split(" ")[0].slice(0, 6)}</th>` + row.map((v, j) => `<td style="background:${v ? (i === j ? "rgba(54,196,111," : "rgba(255,90,78,") + Math.min(0.9, 0.2 + v / 30) + ")" : "transparent"}">${v || ""}</td>`).join("") + "</tr>" : "").join("");
+    const body = st.conf.map((row, i) => row.some(v => v) ? `<tr><th>${CLS[i].split(" ")[0].slice(0, 6)}</th>` + row.map((v, j) => `<td style="background:${v ? (i === j ? "rgba(22,120,70," : "rgba(190,45,38,") + Math.min(0.9, 0.2 + v / 30) + ")" : "transparent"}">${v || ""}</td>`).join("") + "</tr>" : "").join("");
     return `<table class="cm"><caption>true (rows) × predicted (cols)</caption>${head}${body}</table>`;
   }
   function reset() {

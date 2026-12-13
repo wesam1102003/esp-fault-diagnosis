@@ -64,7 +64,7 @@ window.Charts = (function () {
   function spectra() {
     if (!D.meanSpectra) return;
     const n = D.meanSpectra[0].length, xs = Array.from({ length: n }, (_, i) => (i * 4 / n).toFixed(2));
-    const items = [{ label: "All classes", k: [0, 1, 2, 3, 4] }].concat(CLS.slice(1).map((c, i) => ({ label: c + " vs Normal", k: [0, i + 1] })));
+    const items = [{ label: "All five classes", k: [0, 1, 2, 3, 4] }].concat(CLS.slice(1).map((c, i) => ({ label: c + " vs Normal", k: [0, i + 1] })));
     tabs($("specTabs"), items, it => {
       make("specChart", {
         type: "line",
@@ -121,7 +121,8 @@ window.Charts = (function () {
       if (hit) {
         const u = hit.object.userData; hit.object.material.emissive.setHex(0x333333);
         tip.style.opacity = 1; tip.style.left = (e.clientX - r.left + 14) + "px"; tip.style.top = (e.clientY - r.top - 10) + "px";
-        tip.innerHTML = `<b>Pump ${u.p}</b> · ${CLS[u.c]}<br>${u.n} samples`;
+        const pt = D.counts[u.p].reduce((a, b) => a + b, 0), ct = D.counts.reduce((a, r) => a + r[u.c], 0);
+        tip.innerHTML = `<b>Pump ${u.p}</b> · ${CLS[u.c]}<br>${u.n} spectra · ${(100 * u.n / pt).toFixed(1)} % of pump ${u.p}<br>${(100 * u.n / ct).toFixed(1)} % of all ${CLS[u.c]} spectra`;
       } else tip.style.opacity = 0;
     });
     canvas.addEventListener("pointerleave", () => tip.style.opacity = 0);
@@ -152,9 +153,8 @@ window.Charts = (function () {
 
   /* ---------------- SPLITS ---------------- */
   const RULES = {
-    P1: ["P1 · Stratified random 5-fold", "Samples are shuffled regardless of pump. The same pump sits in train and test, so the model can memorise the pump instead of the fault. Kept only to measure the leak."],
-    P2: ["P2 · Stratified group 4-fold (primary)", "Whole pumps are held out. Pumps 4 and 9, the only ones with Misalignment, are placed in different folds so every test fold that can contain Misalignment does."],
-    P3: ["P3 · Leave-one-pump-out", "Eleven folds, one unseen pump each. Classes a pump does not have are masked (NaN), not scored as zero."],
+    P2: ["P2 · Stratified group 4-fold", "Whole pumps are held out. Pumps 4 and 9, the only two with Misalignment, are placed in different folds, so whenever one is tested the other supplies Misalignment for training."],
+    P3: ["P3 · Leave-one-pump-out (primary)", "Eleven folds, one unseen pump each. Classes a pump does not have are masked (NaN), not scored as zero."],
     P4: ["P4 · Leave-3-pumps-out ×10", "Ten random draws of 3 test pumps, constrained so a minority class is present in every test set."],
     P2R: ["P2-R · Repeated group partitions", "Five different pump-to-fold partitions. The spread shows how much the score depends on which pumps land together."]
   };
@@ -167,9 +167,9 @@ window.Charts = (function () {
       const n = document.createElement("div"); n.className = "pumpNode" + (p === 4 || p === 9 ? " mis" : "");
       n.style.left = (50 + Math.cos(a) * 40) + "%"; n.style.top = (50 + Math.sin(a) * 40) + "%";
       const tot = D.counts ? D.counts[p].reduce((s, v) => s + v, 0) : "";
-      n.innerHTML = `P${p}<small>${tot} smp</small>`; ring.appendChild(n); nodes.push(n);
+      n.innerHTML = `Pump ${p}<small>${tot} spectra</small>`; ring.appendChild(n); nodes.push(n);
     }
-    const prots = ["P1", "P2", "P3", "P4", "P2R"].filter(k => k === "P1" || D.splits[k]);
+    const prots = ["P2", "P3", "P4", "P2R"].filter(k => D.splits[k]);
     let prot = "P2", fold = 0, timer = null;
     function render() {
       const F = prot === "P1" ? [{ train: [], val: [], test: [] }, {}, {}, {}, {}] : D.splits[prot];
@@ -188,8 +188,8 @@ window.Charts = (function () {
     $("foldPrev").onclick = () => { fold = (fold - 1 + len()) % len(); render(); };
     $("foldNext").onclick = () => { fold = (fold + 1) % len(); render(); };
     $("foldPlay").onclick = () => {
-      if (timer) { clearInterval(timer); timer = null; $("foldPlay").textContent = "auto"; return; }
-      $("foldPlay").textContent = "stop"; timer = setInterval(() => { fold = (fold + 1) % len(); render(); }, 1300);
+      if (timer) { clearInterval(timer); timer = null; $("foldPlay").textContent = "auto ▶"; return; }
+      $("foldPlay").textContent = "stop ■"; timer = setInterval(() => { fold = (fold + 1) % len(); render(); }, 1500);
     };
     tabs($("splitTabs"), prots, p => { prot = p; fold = 0; render(); }, prots.indexOf("P2"));
   }
@@ -227,18 +227,28 @@ window.Charts = (function () {
         options: {
           indexAxis: "y",
           scales: { x: { min: 0, max: 1, title: { text: met.label + (met.low ? " (lower is better)" : "") } }, y: { grid: { display: false }, ticks: { color: "#e8f0f6" } } },
-          plugins: { legend: { display: false }, title: { text: `${prot}: ${met.label}, pooled over 3 seeds` }, tooltip: { callbacks: { label: c => { const r = rows[c.dataIndex]; return `${met.label} ${fmt(c.raw)}  ·  macro-F1 ${fmt(r.macro_f1)} ± ${fmt(r.f1_std)}`; } } } }
+          plugins: { legend: { display: false }, title: { text: `${prot}: ${met.label}, pooled over 3 seeds` }, tooltip: { callbacks: { afterTitle: c => LBN[rows[c[0].dataIndex].method] || "", label: c => { const r = rows[c.dataIndex]; return `${met.label} ${fmt(c.raw)}  ·  macro-F1 ${fmt(r.macro_f1)} ± ${fmt(r.f1_std)}`; } } } }
         }
       });
     }
-    tabs($("lbProt"), ["P3", "P2", "P4", "P1"].filter(p => lb[p]).map(p => ({ label: p === "P1" ? "P1 (leaky)" : p, p })), it => { prot = it.p; draw(); });
+    tabs($("lbProt"), ["P3", "P2", "P4"].filter(p => lb[p]).map(p => ({ label: p, p })), it => { prot = it.p; draw(); });
     tabs($("lbMetric"), METRICS, m => { met = m; draw(); });
   }
+  const LBN = {
+    "Joint": "Joint training: one MLP on all classes at once (upper bound)", "Cumulative": "Retrains on all data seen so far at every stage (upper bound)",
+    "Finetune": "Trains on each stage in turn, nothing kept (lower bound)", "ER": "Experience Replay: memory of old spectra mixed into each batch",
+    "ER-ACE": "Experience Replay with Asymmetric Cross-Entropy", "ER-CB": "Experience Replay with a class-balanced memory",
+    "ER-ACE-CB": "ER-ACE with a class-balanced memory", "ER-CB-BFT": "Class-balanced Experience Replay plus balanced fine-tuning of the classifier",
+    "DER++": "Dark Experience Replay++: replays stored logits and labels", "iCaRL": "Incremental Classifier and Representation Learning: herding memory, distillation, nearest-class-mean classifier",
+    "GDumb": "Greedy sampler and Dumb learner: retrains on a class-balanced memory", "EWC": "Elastic Weight Consolidation (regularisation only)",
+    "LwF": "Learning without Forgetting (distillation only)", "SLDA": "Streaming Linear Discriminant Analysis: running class means and shared covariance",
+    "Joint-LGBM": "LightGBM gradient-boosted trees trained on all classes at once", "Replay-LGBM": "LightGBM retrained at every stage on the new stage plus the replay memory"
+  };
   function rmatrix() {
     const RM = D.rmatrix; if (!RM) return;
     const grid = $("rmGrid");
     const names = Object.keys(RM);
-    function color(v) { if (v == null) return ["#1d3245", "#8ea3b4"]; const h = 8 + v * 160; return [`hsl(${h},70%,${28 + v * 18}%)`, "#fff"]; }
+    function color(v) { if (v == null) return ["#1d3245", "#8ea3b4"]; const h = 8 + v * 160; return [`hsl(${h},65%,${20 + v * 10}%)`, "#fff"]; }
     grid.innerHTML = "";
     const cells = [];
     for (let i = 0; i < 9; i++) { const d = document.createElement("div"); grid.appendChild(d); cells.push(d); }
@@ -299,7 +309,7 @@ window.Charts = (function () {
     make("bufChart", {
       type: "line",
       data: { labels: bs, datasets: sel.map((r, i) => ({ label: r.method, data: bs.map(b => r[b]), borderColor: LINEC[i % 7], backgroundColor: LINEC[i % 7], pointRadius: 4, tension: .2, spanGaps: true })) },
-      options: { scales: { y: { title: { text: "macro-F1 (P3)" } }, x: { title: { text: "replay memory (samples)" } } }, plugins: { title: { text: "How much memory does replay need?" } } }
+      options: { scales: { y: { title: { text: "macro-F1 (P3)" } }, x: { title: { text: "replay memory (samples)" } } }, plugins: { title: { text: "Macro-F1 vs replay-memory size" } } }
     });
   }
 
@@ -373,7 +383,7 @@ window.Charts = (function () {
         }
       });
       const teml = R.find(r => r.method === "TEML (IIO)"), best = R[0];
-      $("fsNote").innerHTML = teml && best ? `Best here: <b>${best.method}</b> (${fmt(best.macro_f1)}). The paper's IIO loss with the TEE encoder reached ${fmt(teml.macro_f1)}: on ESPset's 11 pumps the plain prototype loss trains more stably. We report it as found.` : "";
+      $("fsNote").innerHTML = teml && best ? `Best here: <b>${best.method === "LightGBM (A+H)" ? "LightGBM on the 45 features" : best.method}</b> (${fmt(best.macro_f1)}). The paper's IIO loss with the TEE encoder reached ${fmt(teml.macro_f1)}: on ESPset's 11 pumps the plain prototype loss trains more stably. The result is reported unchanged.` : "";
     });
   }
 
@@ -381,10 +391,10 @@ window.Charts = (function () {
   const PAR = { "Random Forest (A)": "classical", "XGBoost (A)": "classical", "LightGBM (A+H)": "classical", "Transformer (MTST, CE)": "sequence", "1D-CNN (spectrum)": "deep", "TEML encoder + ProtoNet (few-shot)": "few-shot", "iCaRL": "continual", "SLDA": "continual", "Replay-LGBM": "continual" };
   function mlops() {
     const rows = D.mlops; if (!rows) { $("mlopsGrid").innerHTML = "<p class='muted'>Benchmark still running.</p>"; return; }
-    $("mlopsGrid").innerHTML = rows.map(r => `<div class="mcard"><div class="par">${r.paradigm || PAR[r.model] || ""}</div><h4>${r.model}</h4>
+    $("mlopsGrid").innerHTML = rows.map(r => `<div class="mcard"><div class="par">${r.paradigm || PAR[r.model] || ""}</div><h4>${r.model.replace(" (A+H)", " · 45 features").replace(" (A)", " · 7 provided features").replace("CL, ", "").replace("M=200", "memory M = 200").replace(" (MTST, CE)", " · 20 spectrum tokens, cross-entropy").replace(" (MTST tokens)", " · 20 spectrum tokens")}</h4>
       <div class="row"><span>macro-F1</span><b>${fmt(r.macro_f1)}</b></div>
       <div class="row"><span>AUC</span><b>${fmt(r.auc_macro)}</b></div>
-      <div class="row"><span>ONNX latency</span><b>${fmt(r.lat_onnx_ms_1, 2)} ms</b></div>
+      <div class="row"><span>ONNX latency</span><b>${r.lat_onnx_ms_1 != null ? fmt(r.lat_onnx_ms_1, 2) + " ms" : "not exported"}</b></div>
       <div class="row"><span>size</span><b>${r.onnx_kb != null ? (r.onnx_kb > 1024 ? (r.onnx_kb / 1024).toFixed(1) + " MB" : Math.round(r.onnx_kb) + " KB") : "–"}</b></div>
       <div class="row"><span>train / fold</span><b>${fmt(r.train_s_per_fold, 1)} s</b></div></div>`).join("");
     gsap.from("#mlopsGrid .mcard", { y: 40, opacity: 0, stagger: 0.07, duration: 0.7, ease: "power3.out", scrollTrigger: { trigger: "#mlopsGrid", start: "top 85%" } });
@@ -402,11 +412,11 @@ window.Charts = (function () {
     });
   }
 
-  const INIT = { data: [legend, spectra, city], paradigms: [paradigms], splits: [splitsView, leak], cl: [leaderboard, rmatrix, pareto], calib: [p7, p5, buffer], fewshot: [tokens, fewshot], mlops: [mlops] };
+  const INIT = { data: [legend, spectra, city], splits: [splitsView], "t-cl": [leaderboard, rmatrix, pareto, p7, p5, buffer], "t-fewshot": [tokens, fewshot], mlops: [mlops] };
   const done = {};
   function init(section) {
     if (done[section]) return; done[section] = true;
     (INIT[section] || []).forEach(f => { try { f(); } catch (e) { console.error(section, f.name, e); } });
   }
-  return { init, sections: Object.keys(INIT), fmt, CLS, CC };
+  return { init, sections: Object.keys(INIT), fmt, CLS, CC, make, tabs };
 })();
