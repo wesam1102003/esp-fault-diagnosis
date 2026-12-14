@@ -47,6 +47,12 @@ Rodrigues et al. [2] report 91.47 % accuracy, 90.20 % balanced accuracy and abou
 
 Classical-ML section of the team presentation *ESP fault diagnosis: classical ML, transformers, few-shot and continual learning* (December 2026). The integrated benchmark re-implements XGBoost on set A independently: macro-F1 0.733, accuracy 0.903 (seed 0, [`results/tables/mlops_benchmark.md`](../../results/tables/mlops_benchmark.md)).
 
+## Original documents
+
+- [Team presentation](../documents/Team_Presentation_ESP_Fault_Diagnosis.pdf), classical-ML section
+
+Besides the pump-held-out results summarised above, the original documents also report development-stage results on a random split, in which spectra of the same pump appear in training and test. Those numbers are kept only as the record of the work; they are not part of the benchmark and are not compared with the results in this repository.
+
 ## References
 
 1. F. M. Varejão et al., Knowledge-Based Systems 288, 111452 (2024). [doi:10.1016/j.knosys.2024.111452](https://doi.org/10.1016/j.knosys.2024.111452)

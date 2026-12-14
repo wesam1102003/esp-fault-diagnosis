@@ -45,6 +45,15 @@ With about 121,000–125,000 trainable parameters and only 10 training pumps per
 
 Transformer workstream decks [*Pure Transformer for ESP Fault Classification*](Pure_Transformer_ESP_Fault_Classification.pptx) and [*CNN-Transformer Hybrid Deep Learning Model*](CNN_Transformer_Hybrid_Model.pptx) (pure and hybrid models), and the transformer section of the team presentation (Ding-TF, SAP-TF, attention analysis), December 2026.
 
+## Original documents
+
+- [Pure Transformer for ESP Fault Classification](Pure_Transformer_ESP_Fault_Classification.pptx) (slides)
+- [CNN-Transformer Hybrid Deep Learning Model](CNN_Transformer_Hybrid_Model.pptx) (slides)
+- [Transformer encoder and hybrid: development](Transformer_Encoder_and_Hybrid_Development.pptx) (slides; first versions on a random split)
+- [Team presentation](../documents/Team_Presentation_ESP_Fault_Diagnosis.pdf), transformer section (Ding-TF, SAP-TF, attention)
+
+Besides the pump-held-out results summarised above, the original documents also report development-stage results on a random split, in which spectra of the same pump appear in training and test. Those numbers are kept only as the record of the work; they are not part of the benchmark and are not compared with the results in this repository.
+
 ## References
 
 1. A. Vaswani et al., "Attention is all you need," NeurIPS 30 (2017). [proceedings](https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html)

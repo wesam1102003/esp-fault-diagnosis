@@ -70,6 +70,13 @@ The integrated benchmark re-implements TEML [2] (Transformer-enhanced meta-learn
 
 Few-shot workstream report *Few-Shot Fault Diagnosis of Electrical Submersible Pumps* (December 2026) and the few-shot section of the team presentation.
 
+## Original documents
+
+- [Few-Shot Fault Diagnosis of Electrical Submersible Pumps](FewShot_Fault_Diagnosis_ESP.pdf) (report)
+- [Team presentation](../documents/Team_Presentation_ESP_Fault_Diagnosis.pdf), few-shot section
+
+Besides the pump-held-out results summarised above, the original documents also report development-stage results on a random split, in which spectra of the same pump appear in training and test. Those numbers are kept only as the record of the work; they are not part of the benchmark and are not compared with the results in this repository.
+
 ## References
 
 1. J. Snell, K. Swersky, R. Zemel, "Prototypical networks for few-shot learning," NeurIPS 30 (2017). [proceedings](https://proceedings.neurips.cc/paper/2017/hash/cb8da6767461f2812ae4290eac7cbc42-Abstract.html)

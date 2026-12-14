@@ -4,8 +4,9 @@
 
 **Fault diagnosis of Electrical Submersible Pumps (ESPs) from the published vibration spectra of the ESPset dataset, benchmarked across classical machine learning, Transformers, few-shot learning and continual learning under leakage-aware K-fold cross-validation: every model is tested on pumps it never saw in training.**
 
-[**Project website**](https://wesam1102003.github.io/esp-fault-diagnosis/) ·
-[Study reports](studies/) ·
+### 🌐 Live website: **[wesam1102003.github.io/esp-fault-diagnosis](https://wesam1102003.github.io/esp-fault-diagnosis/)**
+
+[Team studies](studies/) ·
 [Integrated benchmark report](report/integrated_benchmark_report.md) ·
 [Result tables](results/tables/)
 
@@ -17,13 +18,27 @@
 
 *Graduation project, Department of Computer Engineering, 2026–2027 · Supervisor: Dr. Rami Zewail*
 
+<a href="https://wesam1102003.github.io/esp-fault-diagnosis/"><img src="docs/shots/hero.jpg" width="49%" alt="Website: introduction with a 3D model of an electrical submersible pump"></a>
+<a href="https://wesam1102003.github.io/esp-fault-diagnosis/#control"><img src="docs/shots/control_room.jpg" width="49%" alt="Website: monitoring control room replaying leave-one-pump-out predictions"></a>
+
 </div>
 
 ---
 
 ## Contents
 
-[Dataset](#dataset) · [Validation protocol](#validation-protocol) · [Metrics](#metrics) · [Workstreams](#workstreams) · [Results](#results) · [Integrated benchmark](#integrated-benchmark) · [Repository layout](#repository-layout) · [Reproduction](#reproduction) · [References](#references)
+[Website](#website) · [Dataset](#dataset) · [Validation protocol](#validation-protocol) · [Metrics](#metrics) · [Workstreams](#workstreams) · [Results](#results) · [Integrated benchmark](#integrated-benchmark) · [Repository layout](#repository-layout) · [Reproduction](#reproduction) · [References](#references)
+
+## Website
+
+The [project website](https://wesam1102003.github.io/esp-fault-diagnosis/) presents the whole project as one interactive report: dataset, validation protocol, metrics, the four team studies, the cross-paradigm comparison, the deployment profile and a monitoring control room. Every chart and table is generated from the result files of this repository; model names open a card with the model's definition and scores, and every citation links to its reference. The site is static ([`docs/`](docs/)) and can also be opened locally.
+
+| | |
+|:---:|:---:|
+| <img src="docs/shots/dataset.jpg" alt="Spectral signatures of the five classes and spectra per pump and class"> **Dataset:** class spectra with harmonic bands, spectra per pump and class | <img src="docs/shots/validation.jpg" alt="Leakage-aware K-fold cross-validation explorer"> **Validation:** pump-held-out folds, step by step |
+| <img src="docs/shots/classical_ml.jpg" alt="Classical machine learning study"> **Classical ML:** feature sets, leave-one-pump-out results, feature importance | <img src="docs/shots/transformers.jpg" alt="Transformers study"> **Transformers:** architectures, equations, confusion matrices |
+| <img src="docs/shots/few_shot.jpg" alt="Few-shot study"> **Few-shot:** prototypical model and the gain from labelled spectra of a new pump | <img src="docs/shots/continual_learning.jpg" alt="Continual-learning study"> **Continual learning:** 26 methods, statistical verdicts, robustness |
+| <img src="docs/shots/comparison.jpg" alt="Cross-paradigm comparison"> **Comparison:** macro-F1 of all paradigms on unseen pumps | <img src="docs/shots/deployment.jpg" alt="Deployment profile"> **Deployment:** ONNX size, latency and quality per model |
 
 ## Dataset
 
@@ -143,7 +158,7 @@ flowchart LR
 ## Repository layout
 
 ```
-studies/      the four team studies: method, protocol, results and sources (one README each)
+studies/      the four team studies: method, protocol, results, sources and original documents
 espcl/        integrated-benchmark package: features, splits, continual-learning strategies, TEML, pipeline, metrics
 scripts/      tuning, benchmark runs, analysis, few-shot, deployment profiling, latency test, website data export
 service/      FastAPI + ONNX Runtime inference service
