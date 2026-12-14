@@ -1,0 +1,7 @@
+# GitHub language statistics (Linguist)
+# The website in docs/ is project source code, not documentation.
+docs/** -linguist-documentation
+# Third-party libraries (three.js, GSAP, Chart.js) are not counted.
+docs/vendor/** linguist-vendored
+# Result data exported by scripts/export_web_data.py is not counted.
+docs/data.js linguist-generated
