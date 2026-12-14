@@ -10,11 +10,14 @@
 [Integrated benchmark report](report/integrated_benchmark_report.md) ·
 [Result tables](results/tables/)
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
-![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-serving-005CED?logo=onnx&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-WebSocket-009688?logo=fastapi&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-green)
+[![Website](https://img.shields.io/badge/website-live-0aa5a5?logo=githubpages&logoColor=white)](https://wesam1102003.github.io/esp-fault-diagnosis/)
+[![CI](https://github.com/wesam1102003/esp-fault-diagnosis/actions/workflows/ci.yml/badge.svg)](https://github.com/wesam1102003/esp-fault-diagnosis/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/wesam1102003/esp-fault-diagnosis?include_prereleases&sort=semver)](https://github.com/wesam1102003/esp-fault-diagnosis/releases)
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](requirements.txt)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&logoColor=white)](requirements.txt)
+[![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-1.32-005CED?logo=onnx&logoColor=white)](service/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Cite](https://img.shields.io/badge/cite-CITATION.cff-blue)](CITATION.cff)
 
 *Graduation project, Department of Computer Engineering, 2026–2027 · Supervisor: Dr. Rami Zewail*
 
@@ -27,7 +30,50 @@
 
 ## Contents
 
-[Website](#website) · [Dataset](#dataset) · [Validation protocol](#validation-protocol) · [Metrics](#metrics) · [Workstreams](#workstreams) · [Results](#results) · [Integrated benchmark](#integrated-benchmark) · [Repository layout](#repository-layout) · [Reproduction](#reproduction) · [References](#references)
+[Pipeline](#pipeline) · [Website](#website) · [Dataset](#dataset) · [Validation protocol](#validation-protocol) · [Metrics](#metrics) · [Workstreams](#workstreams) · [Results](#results) · [Integrated benchmark](#integrated-benchmark) · [Repository map](#repository-map) · [Reproduction](#reproduction) · [Citation](#citation) · [References](#references)
+
+## Pipeline
+
+```mermaid
+flowchart LR
+  subgraph DATA["ESPset (published)"]
+    S["Vibration spectrum<br/>6,032 × 12,103 bins, order-normalised (1X = bin 3003)"]
+    F7["7 provided features"]
+  end
+  subgraph EVAL["Leakage-aware K-fold cross-validation"]
+    SPL["Split by pump first<br/>P3 leave-one-pump-out · P2 · P2R · P4 · P5 · P7 · P8<br/>pump overlap asserted in code"]
+  end
+  subgraph REP["Representations (fitted on training pumps only)"]
+    H["45 spectral features<br/>7 provided + 38 harmonic / band / shape"]
+    T["Patch tokens<br/>full spectrum or 0–4X"]
+  end
+  subgraph PAR["Four paradigms"]
+    C["Classical ML<br/>RF · XGBoost · LightGBM"]
+    TR["Transformers<br/>pure · CNN hybrid · Ding-TF · SAP-TF"]
+    FS["Few-shot<br/>prototypical · TEML"]
+    CL["Continual learning<br/>iCaRL · SLDA · replay · 26-method study"]
+  end
+  M["Metrics on the held-out pump<br/>macro-F1 · balanced acc. · Normal FPR · forgetting<br/>Friedman + Holm–Wilcoxon over pumps"]
+  D["Deployment<br/>ONNX registry → FastAPI (REST · WebSocket)"]
+  W["Website and control room"]
+  S --> SPL
+  F7 --> SPL
+  SPL --> H
+  SPL --> T
+  H --> C
+  H --> CL
+  F7 --> FS
+  T --> TR
+  T --> FS
+  C --> M
+  TR --> M
+  FS --> M
+  CL --> M
+  M --> W
+  C --> D
+  CL --> D
+  D --> W
+```
 
 ## Website
 
@@ -143,51 +189,67 @@ A single pipeline (this repository's code) that re-runs the paradigms on common 
 - **Deployment.** 10 models exported to ONNX with a registry ([`results/models/`](results/models/)); quality, training cost, memory and latency in [`results/tables/mlops_benchmark.md`](results/tables/mlops_benchmark.md).
 - **Service.** FastAPI + ONNX Runtime with an asynchronous inference queue, REST and WebSocket streaming ([`service/`](service/)). End-to-end on localhost: REST p50 2.4–3.3 ms per request ([`results/tables/e2e_latency.md`](results/tables/e2e_latency.md)).
 
-```mermaid
-flowchart LR
-  A[ESPset spectra] --> B[Feature cache<br/>45 features · 20 spectrum tokens]
-  B --> C[Benchmarks<br/>pump-held-out splits · 4 paradigms]
-  C --> D[results/ tables and figures]
-  C --> E[ONNX export + registry]
-  E --> F[FastAPI service<br/>async queue · 4 workers]
-  F -->|REST /predict| G[Clients]
-  F -->|WebSocket /ws/stream| H[Website control room]
-  D --> H
-```
+## Repository map
 
-## Repository layout
-
-```
-studies/      the four team studies: method, protocol, results and sources
-espcl/        integrated-benchmark package: features, splits, continual-learning strategies, TEML, pipeline, metrics
-scripts/      tuning, benchmark runs, analysis, few-shot, deployment profiling, latency test, website data export
-service/      FastAPI + ONNX Runtime inference service
-tools/        feature-cache builders for the ESPset spectrum
-results/      tables/ (Markdown + CSV), figures/, models/ (ONNX + registry), frozen configuration
-report/       technical report of the integrated benchmark
-docs/         project website (GitHub Pages)
-```
+| Path | Contents | Entry points |
+|---|---|---|
+| [`studies/`](studies/) | The four team studies: question, protocol, results and sources | one README per study |
+| [`espcl/`](espcl/) | Integrated-benchmark package | `features.py` (45 features), `splits.py` (pump-held-out protocols), `methods.py` (16 continual-learning strategies), `teml.py` (TEML), `pipeline.py`, `metrics.py`, `runner.py` |
+| [`scripts/`](scripts/) | Experiment drivers | `reproduce.py` (everything), `run_main.py`, `analyze.py`, `run_fewshot.py`, `mlops_benchmark.py`, `e2e_latency.py`, `tsne_maps.py`, `export_web_data.py`, `tune.py` |
+| [`tools/`](tools/) | Feature-cache builders for the ESPset spectrum | `build_feature_cache.py` |
+| [`results/tables/`](results/tables/) | Every reported number (Markdown + CSV) | `leaderboard_P3.md`, `fewshot_test.md`, `mlops_benchmark.md`, `e2e_latency.md` |
+| [`results/figures/`](results/figures/) | Figures of the report (PNG, 200 dpi) | |
+| [`results/models/`](results/models/) | 10 ONNX models and their registry | `registry.json` |
+| [`results/frozen_config.json`](results/frozen_config.json) | Hyperparameters selected on validation pumps, frozen before testing | |
+| [`service/`](service/) | FastAPI + ONNX Runtime inference service | `app.py`, [README](service/README.md) |
+| [`report/`](report/) | Technical report of the integrated benchmark | `integrated_benchmark_report.md` |
+| [`docs/`](docs/) | Project website (GitHub Pages) | `index.html` |
+| [`tests/`](tests/) | Unit tests: pump-held-out splits, metric definitions, headline numbers | `pytest` |
 
 ## Reproduction
+
+**Environment.** Python 3.13 with the pinned versions in [`requirements.txt`](requirements.txt). ESPset is not redistributed: download it from [Mendeley Data](https://data.mendeley.com/datasets/m268jsw339/3) (folder with `features.csv` and `spectrum.csv`).
 
 ```bash
 git clone https://github.com/wesam1102003/esp-fault-diagnosis.git
 cd esp-fault-diagnosis
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python tools/build_feature_cache.py path/to/ESPset      # folder with features.csv and spectrum.csv
 
-python scripts/tune.py                       # tuning on validation pumps -> results/frozen_config.json
-python scripts/run_main.py main              # also: p2r p5 p7 buffer imbalance features plastic
-python scripts/analyze.py                    # tables and figures
-python scripts/run_fewshot.py test           # TEML few-shot (FS1–FS3)
-python scripts/mlops_benchmark.py            # quality, cost, ONNX export, registry
-
-uvicorn service.app:app --port 8000          # API documentation at http://localhost:8000/docs
-python scripts/e2e_latency.py                # end-to-end latency
-python scripts/export_web_data.py docs/data.js
+python scripts/reproduce.py --data path/to/ESPset --quick   # about 2 min: verifies the environment
+python scripts/reproduce.py --data path/to/ESPset           # full pipeline: runs, tables, figures, ONNX models, website data
 ```
 
-The website is static: open [`docs/index.html`](docs/index.html) locally or visit the [project website](https://wesam1102003.github.io/esp-fault-diagnosis/). Raw per-run logs (about 70 MB, with every prediction) are kept out of git and are regenerated by the scripts above. The code of the 26-method continual-learning study is in [Abdelrahman-288/esp-multiparadigm-benchmark](https://github.com/Abdelrahman-288/esp-multiparadigm-benchmark).
+`--quick` re-runs SLDA (deterministic) and iCaRL on leave-one-pump-out with seed 0 and compares them with [`results/tables/leaderboard_P3.csv`](results/tables/leaderboard_P3.csv); SLDA must give macro-F1 0.667. The full run executes, in order: the continual-learning grids (`run_main.py` blocks `main p2r p5 p7 buffer imbalance features plastic`), `analyze.py`, `run_fewshot.py test`, `mlops_benchmark.py`, `tsne_maps.py` and `export_web_data.py`.
+
+| Experiment | Seeds | Hyperparameters |
+|---|---|---|
+| Continual learning, main grid (P2, P3, P4) and plasticity check | 0, 1, 2 | [`results/frozen_config.json`](results/frozen_config.json), chosen on validation pumps (`scripts/tune.py`) |
+| P2R, P7, memory, imbalance and feature ablations | 0 | same |
+| P5 low-data fractions | 0, 1 | same |
+| Few-shot FS1–FS3 | 0, 1, 2 | [`results/fewshot_frozen.json`](results/fewshot_frozen.json), chosen on validation pumps (`run_fewshot.py tune`) |
+| Deployment profile, t-SNE maps | 0 | fixed in the scripts |
+| Split generation (P2R, P4, P5, P7) | 0 | `espcl/splits.py` |
+
+**Serving.** `uvicorn service.app:app --port 8000` (API documentation at `http://localhost:8000/docs`), then `python scripts/e2e_latency.py` for the end-to-end latency table. The service needs the feature cache built by `reproduce.py`.
+
+**Tests.** `pip install -r requirements-ci.txt && pytest` checks, without the dataset, that no protocol shares a pump between training and test, the metric definitions (absent classes masked as NaN), and that the headline numbers above match the committed tables. The same tests and a link check run on every push ([CI](https://github.com/wesam1102003/esp-fault-diagnosis/actions/workflows/ci.yml)).
+
+Raw per-run logs (about 70 MB, with every prediction) are kept out of git and are regenerated by the full run. The code of the 26-method continual-learning study is in [Abdelrahman-288/esp-multiparadigm-benchmark](https://github.com/Abdelrahman-288/esp-multiparadigm-benchmark).
+
+## Citation
+
+Citation metadata are in [`CITATION.cff`](CITATION.cff) (GitHub's **Cite this repository** button). Please also cite the ESPset dataset [1].
+
+```bibtex
+@software{esp_fault_diagnosis_2026,
+  title   = {{ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset}},
+  author  = {{ESP Fault Diagnosis Graduation Project Team}},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/wesam1102003/esp-fault-diagnosis}
+}
+```
 
 ## References
 

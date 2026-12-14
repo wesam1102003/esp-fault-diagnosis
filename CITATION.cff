@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+type: software
+title: "ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset"
+abstract: >-
+  Fault diagnosis of electrical submersible pumps from the published vibration spectra of
+  the ESPset dataset, benchmarked across classical machine learning, Transformers, few-shot
+  learning and continual learning under leakage-aware (pump-held-out) cross-validation,
+  with ONNX deployment, a FastAPI inference service and an interactive project website.
+  Graduation project, Department of Computer Engineering, 2026-2027; supervisor Dr. Rami Zewail.
+authors:
+  - name: "ESP Fault Diagnosis Graduation Project Team"
+version: 1.0.0
+date-released: "2026-12-14"
+license: MIT
+repository-code: "https://github.com/wesam1102003/esp-fault-diagnosis"
+url: "https://wesam1102003.github.io/esp-fault-diagnosis/"
+keywords:
+  - fault diagnosis
+  - electrical submersible pump
+  - vibration analysis
+  - continual learning
+  - few-shot learning
+  - transformers
+  - leakage-aware cross-validation
+  - ESPset
+references:
+  - type: article
+    title: "An open source experimental framework and public dataset for vibration-based fault diagnosis of electrical submersible pumps used on offshore oil exploration"
+    authors:
+      - family-names: "Varejão"
+        given-names: "Flávio M."
+      - family-names: "Mello"
+        given-names: "Lucas H. S."
+      - family-names: "Ribeiro"
+        given-names: "Marcos P."
+      - family-names: "Oliveira-Santos"
+        given-names: "Thiago"
+      - family-names: "Rodrigues"
+        given-names: "Alexandre L."
+    journal: "Knowledge-Based Systems"
+    volume: 288
+    start: 111452
+    year: 2024
+    doi: "10.1016/j.knosys.2024.111452"
