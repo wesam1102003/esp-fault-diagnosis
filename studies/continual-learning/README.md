@@ -45,13 +45,13 @@ Fidelity: FAITHFUL = published algorithm; ADAPTED = same core idea fitted to ESP
 
 **Statistics.** The pump is the unit of evidence. A Friedman test over 26 methods × 11 pump blocks gives χ² = 214.82, p = 4.2 × 10⁻³²; paired Wilcoxon signed-rank tests against Experience Replay (ER) with Holm correction label a method "better" or "worse" only if the corrected p < 0.05 ("n.d." = no significant difference).
 
-**Reading.** The best continual methods (iCaRL 0.567, dynamic expansion 0.560, GDumb 0.548) sit about 0.1 macro-F1 below the joint upper bound (0.671); plain fine-tuning reaches 0.253. Several replay and architecture methods recover most Misalignment spectra (FOSTER 0.949, GDumb 0.763, LUCIR 0.711, iCaRL 0.671), while SI, online EWC, LwF and fine-tuning never predict it.
+**Reading.** The best continual methods (iCaRL [1] 0.567, dynamic expansion 0.560, GDumb 0.548) sit about 0.1 macro-F1 below the joint upper bound (0.671); plain fine-tuning reaches 0.253. Several replay and architecture methods recover most Misalignment spectra (FOSTER 0.949, GDumb 0.763, LUCIR 0.711, iCaRL 0.671), while SI, online EWC [3], LwF [4] and fine-tuning never predict it.
 
 The study also covers other class orders and pump-held-out protocols, replay-memory size, input representation, class-imbalance strategies and an audit of every paper-derived method.
 
 ## Integrated benchmark: a second implementation of S1
 
-The integrated benchmark in this repository runs the same scenario on **45 spectral features** (the 7 provided plus 38 computed from the spectrum, [`espcl/features.py`](../../espcl/features.py)), with a replay memory of M = 200 and 3 seeds, and adds SLDA (streaming linear discriminant analysis), Replay-LGBM and ER with class-balanced memory and balanced fine-tuning (ER-CB-BFT).
+The integrated benchmark in this repository runs the same scenario on **45 spectral features** (the 7 provided plus 38 computed from the spectrum, [`espcl/features.py`](../../espcl/features.py)), with a replay memory of M = 200 and 3 seeds, and adds SLDA [2] (streaming linear discriminant analysis), Replay-LGBM and ER with class-balanced memory and balanced fine-tuning (ER-CB-BFT).
 
 | Method (P3, 3 seeds) | Macro-F1 | Balanced accuracy | Misalignment recall | Forgetting |
 |---|---:|---:|---:|---:|

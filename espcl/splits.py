@@ -4,12 +4,12 @@ Every fold is a dict with integer index arrays: train, val, test (and optional c
 plus the pump lists. Pumps are the grouping unit: in every protocol, a pump that
 appears in test never appears in train or val.
 
-P2  Stratified group K-fold by pump       PRIMARY benchmark, 4 fixed pump groups (team design),
+P2  Stratified group K-fold by pump       model selection and robustness, 4 fixed pump groups (team design),
                                           pumps 4 and 9 (the only Misalignment pumps) in separate
                                           test folds so two folds contain Misalignment
 P2R Repeated constrained group K-fold     (proposed) many random pump partitions satisfying the
                                           same constraint -> variance across partitions
-P3  Leave-one-pump-out (LOPO)             11 folds; absent-class recall = NaN (masked)
+P3  Leave-one-pump-out (LOPO)             PRIMARY: 11 folds; absent-class recall = NaN (masked)
 P4  Leave-K-pumps-out repeated            K=3, repeats drawn so every test set contains >=1
                                           Misalignment pump and >=3 classes ("minority-guaranteed")
 P5  Low-data fractions                    P2 folds, training pumps subsampled 10/25/50 %

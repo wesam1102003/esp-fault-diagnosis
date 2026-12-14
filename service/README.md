@@ -1,6 +1,6 @@
 # ESP fault-diagnosis service (FastAPI + ONNX Runtime)
 
-Real-time inference for the models benchmarked in this project. Every model is exported to ONNX by
+Low-latency inference for the models benchmarked in this project (end-to-end REST p50 2.4–3.3 ms on localhost, see `results/tables/e2e_latency.md`). Every model is exported to ONNX by
 `scripts/mlops_benchmark.py` and listed in `results/models/registry.json` (input feature set, scaler, LOPO macro-F1).
 
 ## Run

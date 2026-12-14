@@ -142,14 +142,14 @@ Also reported: balanced accuracy (mean recall over classes), Normal false-alarm 
 
 ## Results
 
-Macro-F1 on the held-out pump (P3, leave-one-pump-out). Each value links to the study that produced it; compare values only within one block, since the blocks differ in how many labelled spectra of the test pump a model may use.
+Macro-F1 on the held-out pump (P3, leave-one-pump-out). The last column names the study that produced each value; compare values only within one block, since the blocks differ in how many labelled spectra of the test pump a model may use.
 
 **No labelled spectra of the test pump**
 
 | Paradigm | Model | Macro-F1 | Misalignment recall | Study |
 |---|---|---:|---:|---|
 | Classical ML | XGBoost, 7 provided features | 0.733 | 0.643 | Integrated benchmark (seed 0) |
-| Classical ML | XGBoost, 7 provided features | 0.727 | 0.54 | [Classical ML](studies/classical-ml/) |
+| Classical ML | XGBoost, 7 provided features | 0.727 | 0.540 | [Classical ML](studies/classical-ml/) |
 | Classical ML | Random Forest, 7 provided features | 0.715 | – | [Classical ML](studies/classical-ml/) |
 | Continual learning | iCaRL, 45 features, M = 200 | 0.679 | 0.852 | [Integrated benchmark](studies/continual-learning/#integrated-benchmark-a-second-implementation-of-s1) (3 seeds) |
 | Continual learning | Joint training (upper bound) | 0.671 | 0.237 | [Continual learning](studies/continual-learning/) |
@@ -159,13 +159,13 @@ Macro-F1 on the held-out pump (P3, leave-one-pump-out). Each value links to the 
 | Transformers | Ding-TF | 0.564 | – | [Transformers](studies/transformers/) |
 | Transformers | Pure Transformer | 0.493 | 0.014 | [Transformers](studies/transformers/) |
 | Transformers | Hybrid CNN–Transformer v2 | 0.464 | 0.000 | [Transformers](studies/transformers/) |
-| Sequence model | Transformer on 20 spectrum tokens | 0.435 | 0.000 | Integrated benchmark (seed 0) |
+| Transformers | Transformer on 20 spectrum tokens (MTST) | 0.435 | 0.000 | Integrated benchmark (seed 0) |
 
 **5 labelled spectra per class of the test pump**
 
 | Paradigm | Model | Macro-F1 | Misalignment recall | Study |
 |---|---|---:|---:|---|
-| Classical ML | LightGBM, 45 features + 5 spectra | 0.825 | 0.75 | Integrated benchmark, FS2 (3 seeds) |
+| Classical ML | LightGBM, 45 features + 5 spectra | 0.825 | 0.750 | Integrated benchmark, FS2 (3 seeds) |
 | Classical ML | Random Forest + 5 spectra, classes of the pump known | 0.812 | 0.660 | [Few-shot](studies/few-shot/) |
 | Few-shot learning | Few-shot model, 5-shot, classes of the pump known | 0.805 | 0.717 | [Few-shot](studies/few-shot/) |
 | Few-shot learning | Prototypical network on the TEML encoder | 0.487 | 0.433 | Integrated benchmark, FS2 (3 seeds) |
@@ -184,7 +184,7 @@ Macro-F1 on the held-out pump (P3, leave-one-pump-out). Each value links to the 
 
 A single pipeline (this repository's code) that re-runs the paradigms on common splits and adds deployment. Full technical report: [`report/integrated_benchmark_report.md`](report/integrated_benchmark_report.md).
 
-- **Features.** 45 per spectrum: the 7 provided plus 38 computed from the spectrum: log peak and band RMS at 0.5X, 1X, 1.5X, 2X, 2.5X, 3X and 4X; 8 noise floors between harmonics; 6 harmonic-to-1X ratios; 2 signal-to-floor ratios at 1X and 2X; total and sub-synchronous RMS; harmonic energy share; spectral centroid, spread, entropy, skewness and kurtosis ([`espcl/features.py`](espcl/features.py)). Each feature is computed from one spectrum alone; scalers are fitted on training rows only.
+- **Features.** 45 per spectrum: the 7 provided plus 38 computed from the spectrum: log peak and band RMS at 0.5X, 1X, 1.5X, 2X, 2.5X, 3X and 4X; 8 noise floors between harmonics; 6 harmonic-to-1X ratios; 2 signal-to-floor ratios at 1X and 2X; total and sub-synchronous RMS; harmonic energy share; spectral centroid, spread and entropy; skewness and kurtosis of the log spectrum ([`espcl/features.py`](espcl/features.py)). Each feature is computed from one spectrum alone; scalers are fitted on training rows only.
 - **Continual learning.** 16 strategies under scenario S1 with M = 200 and 3 seeds, including SLDA [3], iCaRL [4], Replay-LGBM and ER-CB-BFT; tuning on validation pumps only (1,272 runs), frozen in [`results/frozen_config.json`](results/frozen_config.json).
 - **Few-shot meta-learning.** TEML [5]: spectrum resampled to 400 bins and cut into 20 tokens, Transformer embedding, IIO metric loss, nearest-prototype classification; settings FS1 (fleet prototypes), FS2 (new pump, 5-shot), FS3 (novel fault, 5-shot) ([`espcl/teml.py`](espcl/teml.py)).
 - **Deployment.** 10 models exported to ONNX with a registry ([`results/models/`](results/models/)); quality, training cost, memory and latency in [`results/tables/mlops_benchmark.md`](results/tables/mlops_benchmark.md).
@@ -209,7 +209,7 @@ A single pipeline (this repository's code) that re-runs the paradigms on common 
 
 ## Reproduction
 
-**Environment.** Python 3.13 with the pinned versions in [`requirements.txt`](requirements.txt). ESPset is not redistributed: download it from [Mendeley Data](https://data.mendeley.com/datasets/m268jsw339/3) (folder with `features.csv` and `spectrum.csv`).
+**Environment.** Python 3.13 with the pinned versions in [`requirements.txt`](requirements.txt), the environment in which the tests and the quick check below were verified. The published runs used PyTorch 2.15, LightGBM 4.7 and scikit-learn 1.9 ([report, §9](report/integrated_benchmark_report.md#9-reproduction)). ESPset is not redistributed: download it from [Mendeley Data](https://data.mendeley.com/datasets/m268jsw339/3) (folder with `features.csv` and `spectrum.csv`).
 
 ```bash
 git clone https://github.com/wesam1102003/esp-fault-diagnosis.git

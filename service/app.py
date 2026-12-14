@@ -1,5 +1,5 @@
-"""Real-time ESP diagnosis service (plan: Student 5 - FastAPI service, WebSocket streaming simulator,
-asynchronous model inference queues).
+"""ESP diagnosis service: FastAPI REST and WebSocket endpoints, a streaming simulator and an
+asynchronous model inference queue.
 
 Run:   uvicorn service.app:app --host 0.0.0.0 --port 8000      (from the project folder)
 Docs:  http://localhost:8000/docs

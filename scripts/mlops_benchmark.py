@@ -60,7 +60,7 @@ class TransformerClf(nn.Module):
 
 
 class RNNClf(nn.Module):
-    """Paradigm 2 baseline from the plan: recurrent network (GRU/LSTM) over the same 20 MTST tokens."""
+    """Sequential baseline: recurrent network (GRU/LSTM) over the same 20 MTST tokens."""
     def __init__(self, cell="GRU"):
         super().__init__()
         self.rnn = (nn.GRU if cell == "GRU" else nn.LSTM)(20, 64, num_layers=2, batch_first=True, dropout=0.1)

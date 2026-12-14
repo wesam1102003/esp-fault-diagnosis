@@ -1,4 +1,4 @@
-"""Export everything the website shows into website/data.js (window.ESP_DATA = {...}).
+"""Export everything the website shows into docs/data.js (window.ESP_DATA = {...}).
 Every number on the site comes from results/ files written by the experiment scripts."""
 import json
 import sys
@@ -14,7 +14,7 @@ from espcl.metrics import CLASS_NAMES, classification_metrics  # noqa: E402
 
 CACHE = ROOT / "data" / "feature_cache.npz"
 RES = ROOT / "results"
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "website" / "data.js"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "data.js"
 r3 = lambda v: None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), 4)
 
 

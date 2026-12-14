@@ -351,8 +351,8 @@ def split_diagram():
         ax.set_xticks(range(11)); ax.set_xticklabels([f"{p}{'*' if p in (4, 9) else ''}" for p in range(11)], fontsize=8)
         ax.set_yticks(range(len(folds))); ax.set_yticklabels([f"fold {i}" for i in range(len(folds))], fontsize=7)
         ax.set_xlabel("pump (* = has Misalignment)"); ax.set_title(title, fontsize=9); ax.grid(False)
-    draw(axs[0], splits.p2(y, esp), "P2 group k-fold (primary)")
-    draw(axs[1], splits.p3(y, esp), "P3 leave-one-pump-out")
+    draw(axs[0], splits.p2(y, esp), "P2 group k-fold")
+    draw(axs[1], splits.p3(y, esp), "P3 leave-one-pump-out (primary)")
     draw(axs[2], splits.p4(y, esp), "P4 leave-3-pumps-out (10 repeats)")
     import matplotlib.patches as mp
     fig.legend(handles=[mp.Patch(color="#c9dcf5", label="train"), mp.Patch(color="#f2a600", label="validation"),

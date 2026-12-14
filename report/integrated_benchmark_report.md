@@ -1,6 +1,6 @@
 ---
-title: "Multi-Paradigm AI Benchmarking for ESP Fault Diagnosis: Leakage-Aware Cross-Validation, Continual and Few-Shot Learning, MLOps and a Real-Time Control Room"
-subtitle: "Graduation Project, advisor Dr. Rami Zewail. Technical report of the integrated benchmark: continual learning, four paradigms, MLOps and service"
+title: "Multi-Paradigm AI Benchmarking for ESP Fault Diagnosis: Leakage-Aware Cross-Validation, Continual and Few-Shot Learning, MLOps and a Monitoring Control Room"
+subtitle: "Graduation project, supervisor Dr. Rami Zewail. Technical report of the integrated benchmark: continual learning, four paradigms, MLOps and service"
 date: "December 2026"
 ---
 
@@ -8,7 +8,7 @@ date: "December 2026"
 
 **Scope.** Besides the continual-learning benchmark summarised below, this report covers (Chapter 6): an 11-model benchmark across the four paradigms on the same leave-one-pump-out test (best overall: XGBoost, macro-F1 0.733; best on the rare Misalignment fault: iCaRL, recall 0.90, seed 0); the TEML few-shot framework (MTST + Transformer embedding + IIO loss, 5-way 5-shot), whose IIO loss underperformed the plain prototype loss on ESPset and is reported as found, while LightGBM with 5 labelled samples of a new pump reached macro-F1 0.825 and 93.8% accuracy; an MLOps profile with 10 ONNX exports and a model registry; a FastAPI service with an async inference queue and WebSocket streaming (about 2.4-3.3 ms per request end to end); and a 3D control-room website.
 
-This report extends the continual-learning (CL) workstream on ESPset and implements the pump-held-out split protocols of the supervisor's *Split Protocol Feasibility & Rules* table (P2 to P7). It adds two proposed protocols (P2R and P8). Every number comes from real training runs: 1,272 tuning runs on validation pumps, then about 5,000 test runs.
+This report extends the continual-learning (CL) workstream on ESPset and implements the pump-held-out split protocols of the supervisor's *Split Protocol Feasibility & Rules* table (P2 to P7). It adds two proposed protocols (P2R and P8). The study comprises 1,272 tuning runs on validation pumps and about 5,000 test runs; every number below is computed from their saved predictions.
 
 **Main findings**
 
@@ -16,7 +16,7 @@ This report extends the continual-learning (CL) workstream on ESPset and impleme
 2. **iCaRL on 45 spectral features reaches macro-F1 0.679 on leave-one-pump-out (P3)**, with balanced accuracy 0.838 and Misalignment recall 0.852. SLDA, which stores no samples, reaches 0.667. The 26-method study of the continual-learning workstream reports iCaRL at 0.567 with the 7 provided features and a memory of 50; the two studies differ in inputs, memory size and tuning.
 3. **Continual learners catch the rare fault far better than joint training.** Joint LightGBM, the classical reference, is trained on all classes at once and reaches the highest macro-F1 (0.697) and accuracy (89.9%) on P3. It still catches only 46% of Misalignment cases. iCaRL and SLDA catch 85 to 86% while learning the faults one stage at a time.
 4. **Per-pump few-shot calibration (P7) is the largest gain.** Five labelled samples per class from the new pump raise the joint LightGBM to **macro-F1 0.782, 91.2% accuracy and 75% Misalignment recall**. They raise the Cumulative bound to 0.753 and SLDA, the best bounded-memory CL method, to 0.696.
-5. **Parameter regularisation does not work here.** EWC, LwF and plain fine-tuning either never learn the new fault (with the settings chosen on validation pumps) or forget everything else (macro-F1 0.005 when forced to learn). The supervisor's Hard Rule outcome for these methods is the same as in the team's earlier report.
+5. **Parameter regularisation fails in this class-incremental setting.** EWC, LwF and plain fine-tuning either never learn the new fault (with the settings chosen on validation pumps) or forget everything else (macro-F1 0.005 when forced to learn).
 
 | Headline (P3 LOPO, pooled, mean ± std over 3 seeds) | Accuracy | Macro-F1 | Balanced acc. | Misalignment recall |
 |---|---|---|---|---|
@@ -59,7 +59,7 @@ The rules below apply to every protocol:
 
 ![Train/validation/test pumps per fold for P2, P3 and P4](../results/figures/fig_split_design.png)
 
-## P2: Stratified group K-fold by pump (primary benchmark)
+## P2: Stratified group K-fold by pump (model selection and robustness)
 
 * **How:** the 11 pumps go into 4 fixed test groups. We kept the team's grouping for continuity:
 
@@ -137,7 +137,7 @@ All neural methods share one backbone: an MLP with 2 × 128 units, BatchNorm and
 
 **Imbalance strategies.** The loss choices are plain CE, inverse-frequency weighted CE, focal loss (γ = 2, weighted) and **balanced softmax** (logit adjustment). The data-level choices are class-balanced memory and balanced head fine-tuning. The model-level choices are nearest-class-mean and LDA with equal priors. Trees use class-balanced sample weights. The loss was one of the tuned hyperparameters, chosen on validation pumps only. Section 6.8 then compares all losses on P3 with everything else fixed.
 
-**Metrics.** Accuracy is reported as asked, but never alone: macro-F1 is the primary metric, alongside balanced accuracy, Normal false-alarm rate, per-class recall (NaN when absent), BWT, forgetting and average incremental accuracy from the R matrix (R[i,j] is recall on stage j's classes after training stage i).
+**Metrics.** Accuracy is reported, but never alone: macro-F1 is the primary metric, alongside balanced accuracy, Normal false-alarm rate, per-class recall (NaN when absent), BWT, forgetting and average incremental accuracy from the R matrix (R[i,j] is recall on stage j's classes after training stage i).
 
 **Tuning protocol.** For each method, 12 configurations (min. steps per stage ∈ {0, 300} × epochs ∈ {10, 30} × loss ∈ {CE, WCE, balanced softmax}) were scored by macro-F1 on the P2 **validation pumps**. A/B features were compared the same way, and A+H won for 15 of 16 methods. The best configuration per method was frozen before any test run.
 
@@ -168,7 +168,7 @@ How to read this table: the joint methods have higher accuracy because they almo
 
 ![Overall quality versus rarest-fault detection (P3)](../results/figures/fig_pareto_P3.png){width=70%}
 
-## 5.2 P2 primary benchmark and P4
+## 5.2 P2 and P4
 
 The full tables are in `results/tables/leaderboard_P2.md` and `leaderboard_P4.md`. On P2: iCaRL 0.665, Joint LightGBM 0.661, GDumb 0.620, Replay-LGBM 0.618, Cumulative 0.618, SLDA 0.606. On P4: Joint LightGBM 0.674, SLDA 0.633, Replay-LGBM 0.617, iCaRL 0.601.
 
@@ -189,7 +189,7 @@ The full tables are in `results/tables/leaderboard_P2.md` and `leaderboard_P4.md
 | GDumb | 0.620 | 0.628 | 0.573 | 0.608 |
 | Joint MLP | 0.596 | 0.662 | 0.583 | 0.630 |
 
-Macro-F1 under the four pump-held-out protocols. The ranking of the leading methods is stable; P4, which holds out three pumps at once, gives the lowest scores because each model trains on fewer pumps.
+Macro-F1 under the four pump-held-out protocols. Joint LightGBM is first or second under every protocol; the order of the continual learners changes with the protocol (iCaRL is first on P2 and fourth on P4), so differences below about 0.03 should not be read as a ranking. P4, which holds out three pumps at once and keeps eight for training and validation, gives the lowest score of iCaRL, GDumb, Replay-LGBM and the joint MLP.
 
 ## 5.5 Low data (P5)
 
@@ -263,7 +263,7 @@ With the settings chosen on validation pumps, Finetune, EWC and LwF train very f
 
 # 6. Four paradigms, MLOps, service and control room
 
-This chapter covers the remaining items of the project plan: the cross-paradigm benchmark (Student 1, 2 baselines), TEML few-shot learning (Student 3), profiling and ONNX registry (Student 4), the FastAPI streaming service (Student 5) and the control-room web suite (Student 6). Every number follows the same rule as above: the test pump is never seen in training, and no choice was made on test pumps.
+This chapter covers the cross-paradigm benchmark, TEML few-shot learning, the deployment profile with the ONNX model registry, the FastAPI streaming service and the monitoring control room of the website. Every number follows the same rule as above: the test pump is never seen in training, and no choice was made on test pumps.
 
 ## 6.1 One benchmark across the four paradigms (P3 leave-one-pump-out, seed 0)
 
@@ -285,7 +285,7 @@ This chapter covers the remaining items of the project plan: the cross-paradigm 
 
 ## 6.2 TEML few-shot learning
 
-Implemented in `espcl/teml.py` as the plan specifies: MTST tokenisation (p = 1 vibration channel, l = 400 bins covering 0–4X, η = 20 tokens of 20 bins, linear projection to dim = 64, learnable class token, positional embeddings), TEE encoder (2 Transformer layers, 4 heads, LayerNorm, GELU, residuals, embedding γ = 64), episodic M-way K-shot sampler (M = 5, K = 5, 10 queries), prototypes c_m as support means, and the IIO loss L = L_idl + λL_ial with d(u, v) = ‖u − v‖² and margin α, trained with Adam.
+Implemented in `espcl/teml.py` following Li et al. (2025): MTST tokenisation (p = 1 vibration channel, l = 400 bins covering 0–4X, η = 20 tokens of 20 bins, linear projection to dim = 64, learnable class token, positional embeddings), TEE encoder (2 Transformer layers, 4 heads, LayerNorm, GELU, residuals, embedding γ = 64), episodic M-way K-shot sampler (M = 5, K = 5, 10 queries), prototypes c_m as support means, and the IIO loss L = L_idl + λL_ial with d(u, v) = ‖u − v‖² and margin α, trained with Adam.
 
 Three test settings, 3 seeds each:
 
@@ -372,9 +372,9 @@ The WebSocket stream was asked for one message every 5 ms and delivered a median
 
 The project website (`docs/`, published with GitHub Pages) presents the dataset, the validation protocol, the four paradigms, the cross-paradigm comparison, the deployment profile and a monitoring control room. The control room replays real leave-one-pump-out predictions (the model never trained on the pump it watches) with a live spectrum, diagnosis lamp, 1X/2X gauges, running confusion matrix, a t-SNE map of the iCaRL embedding and an alert feed; with the FastAPI service running, its Live API button switches to the WebSocket stream. The integrated-benchmark data of the site (`docs/data.js`) is generated from `results/` by `scripts/export_web_data.py`.
 
-## 6.6 Plan items not covered
+## 6.6 Out of scope
 
-* The UT Austin PGE Energy AI Hackathon 2023 dataset could not be obtained from our environment; all results are on ESPset.
+* The UT Austin PGE Energy AI Hackathon 2023 dataset is distributed only to hackathon participants and was not available; all results are on ESPset.
 * ESPset has no timestamps, so sliding windows (l = 50, stride 1), Hampel filtering of time series and temporal protocol P6 do not apply; the sequence models read the spectrum as a sequence of frequency tokens instead.
 
 # 7. Limitations
@@ -402,10 +402,10 @@ scripts/analyze.py   -> results/tables/*.md|csv, results/figures/*.png
 tools/extract_features_device.py  spectrum -> feature cache (run where the spectrum lives)
 ```
 
-Raw per-run results (with predictions, so any metric can be recomputed) are in `results/raw_*.jsonl`. Environment: Python 3.13, PyTorch 2.15 (CPU), LightGBM 4.7, scikit-learn 1.9.
+Raw per-run results (with predictions, so any metric can be recomputed) are in `results/raw_*.jsonl`. Environment of the published runs: Python 3.13, PyTorch 2.15 (CPU), LightGBM 4.7, scikit-learn 1.9. `requirements.txt` pins the environment in which the unit tests and `scripts/reproduce.py --quick` were verified; there, SLDA on P3 reproduces macro-F1 0.667 exactly.
 
 
-Plan modules: `espcl/teml.py` (MTST, TEE, IIO, episodes), `scripts/run_fewshot.py tune|test`, `scripts/mlops_benchmark.py`, `scripts/e2e_latency.py`, `scripts/tsne_maps.py`, `scripts/export_web_data.py`, `service/` (FastAPI), `docs/` (website).
+Few-shot and deployment modules: `espcl/teml.py` (MTST, TEE, IIO, episodes), `scripts/run_fewshot.py tune|test`, `scripts/mlops_benchmark.py`, `scripts/e2e_latency.py`, `scripts/tsne_maps.py`, `scripts/export_web_data.py`, `service/` (FastAPI), `docs/` (website).
 
 
 # Appendix A. Literature review matrix
@@ -413,11 +413,11 @@ Plan modules: `espcl/teml.py` (MTST, TEE, IIO, episodes), `scripts/run_fewshot.p
 
 | # | Paradigm | Work | Data / setting | Method | What we took from it | Where it appears in our benchmark |
 |---|---|---|---|---|---|---|
-| 1 | Few-shot (FSFD) | Li, Wang, Gao, Zhang, *Transformer-enhanced meta-learning for few-shot fault diagnosis of electric submersible pump*, Expert Systems with Applications 284 (2025) 127851 | ESP multivariate process data, M-way K-shot episodes | MTST tokenisation + Transformer embedding (TEE) + IIO loss (L = L_idl + λL_ial), prototypes | The whole TEML recipe (equations 1-8 of the plan) | `espcl/teml.py`, FS1-FS3 few-shot benchmark |
+| 1 | Few-shot (FSFD) | Li, Wang, Gao, Zhang, *Transformer-enhanced meta-learning for few-shot fault diagnosis of electric submersible pump*, Expert Systems with Applications 284 (2025) 127851 | ESP multivariate process data, M-way K-shot episodes | MTST tokenisation + Transformer embedding (TEE) + IIO loss (L = L_idl + λL_ial), prototypes | The TEML recipe: MTST tokens, Transformer embedding, IIO loss | `espcl/teml.py`, FS1-FS3 few-shot benchmark |
 | 2 | Few-shot | Snell, Swersky, Zemel, *Prototypical Networks for Few-shot Learning*, NeurIPS 2017 | Omniglot, miniImageNet | Class prototype = mean support embedding, softmax over −distance | Prototype classifier, "ProtoNet (TEE)" ablation of the IIO loss | FS1-FS3, MLOps ("TEML encoder + ProtoNet") |
 | 3 | Sequential DL | Vaswani et al., *Attention Is All You Need*, NeurIPS 2017 | Machine translation | Multi-head self-attention, positional encoding | Encoder block used inside TEE and the supervised Transformer | Transformer (MTST, CE) |
 | 4 | Sequential DL | Nie et al., *A Time Series is Worth 64 Words (PatchTST)*, ICLR 2023 | Long-horizon forecasting | Patch tokens of a series as Transformer input | Supports patch/segment tokenisation (MTST) of the spectrum | MTST with η = 20 tokens |
-| 5 | Sequential DL | Hochreiter & Schmidhuber, *Long Short-Term Memory*, Neural Computation 1997; Cho et al., *GRU*, EMNLP 2014 | Sequences | Gated recurrent networks | Recurrent baselines requested by the plan | GRU / LSTM (MTST tokens) |
+| 5 | Sequential DL | Hochreiter & Schmidhuber, *Long Short-Term Memory*, Neural Computation 1997; Cho et al., *GRU*, EMNLP 2014 | Sequences | Gated recurrent networks | Recurrent baselines on the same tokens | GRU / LSTM (MTST tokens) |
 | 6 | Classical | Breiman, *Random Forests*, Machine Learning 2001 | Tabular | Bagged decision trees | Classical baseline | Random Forest (A) |
 | 7 | Classical | Chen & Guestrin, *XGBoost*, KDD 2016; Ke et al., *LightGBM*, NeurIPS 2017 | Tabular | Gradient-boosted trees | Strongest single models on ESPset features | XGBoost (A), LightGBM (A+H), Joint-LGBM |
 | 8 | Continual | Rebuffi et al., *iCaRL: Incremental Classifier and Representation Learning*, CVPR 2017 | Class-incremental images | Exemplar memory, nearest-mean-of-exemplars, distillation | Best rare-fault (Misalignment) recall on unseen pumps | iCaRL |
@@ -429,4 +429,4 @@ Plan modules: `espcl/teml.py` (MTST, TEE, IIO, episodes), `scripts/run_fewshot.p
 | 14 | Data | ESPset, NINFA-UFES (Mendeley Data m268jsw339, v3) | 6,032 vibration spectra, 11 pumps, 5 conditions | Order-normalised spectra + 7 features | The benchmark dataset | All |
 | 15 | MLOps | ONNX / ONNX Runtime; FastAPI | Serving | Framework-neutral export, async web API | Model registry, latency profiling, streaming service | `results/models`, `service/` |
 
-Not reproduced: the UT Austin PGE Energy AI Hackathon 2023 ESP dataset named in the plan was not reachable from our environment (hackathon-distributed data); every result here is on ESPset.
+Not used: the UT Austin PGE Energy AI Hackathon 2023 ESP dataset is distributed only to hackathon participants; every result here is on ESPset.

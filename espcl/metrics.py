@@ -1,6 +1,6 @@
 """Evaluation metrics with strict masking of undefined quantities.
 
-Rule (supervisor, P3): when a class is absent from a test fold, its recall is 0/0 and is
+Rule (protocol P3): when a class is absent from a test fold, its recall is 0/0 and is
 recorded as NaN. It is never imputed as 0.0 or 1.0. Macro scores average only over classes
 that are defined (present in y_true for recall; present in y_true for F1).
 """

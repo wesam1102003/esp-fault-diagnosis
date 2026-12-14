@@ -4,7 +4,7 @@
 
 ## Input and architecture
 
-- Input: the 12,103-bin ESPset spectrum, `log1p`, standardised with a scaler fitted on training data only.
+- Input: pure and hybrid models read the full 12,103-bin spectrum (`log1p`, standardised with a scaler fitted on training data only); Ding-TF and SAP-TF read the 0–4X range, pooled and log-scaled.
 - The spectrum is cut into patches that act as tokens; a learnable [CLS] token and positional embeddings are added, and the [CLS] output feeds a 5-class head.
 - Protocol: leave-one-pump-out (11 folds). In each fold, 85 % of the training-pump spectra train the model and 15 % (stratified) select the checkpoint by validation macro-F1; the held-out pump is the test set.
 
@@ -37,16 +37,11 @@ Attention of the [CLS] token over the order axis, averaged per true class on the
 
 ## Interpretation
 
-With about 121,000–125,000 trainable parameters and only 10 training pumps per fold, the encoders fit pump-specific patterns that do not transfer to the held-out pump (over-fitting). Pre-training on the same pumps lowered macro-F1 from 0.578 to 0.474, which suggests that the number of pumps, rather than the architecture, limits performance.
+With about 121,000–125,000 trainable parameters (pure and hybrid models) and only 10 training pumps per fold, the encoders fit pump-specific patterns that do not transfer to the held-out pump. Pre-training on the same pumps lowered macro-F1 from 0.578 to 0.474, which suggests that the number of pumps, rather than the architecture, limits performance.
 
 ## Source
 
 Transformer workstream decks [*Pure Transformer for ESP Fault Classification*](Pure_Transformer_ESP_Fault_Classification.pptx) and [*CNN-Transformer Hybrid Deep Learning Model*](CNN_Transformer_Hybrid_Model.pptx) (pure and hybrid models), and the transformer section of the team presentation (Ding-TF, SAP-TF, attention analysis), December 2026.
-
-## Slides
-
-- [Pure Transformer for ESP Fault Classification](Pure_Transformer_ESP_Fault_Classification.pptx) (slides)
-- [CNN-Transformer Hybrid Deep Learning Model](CNN_Transformer_Hybrid_Model.pptx) (slides)
 
 ## References
 

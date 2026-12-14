@@ -4,7 +4,7 @@
 
 ## Inputs
 
-All feature sets are computed from the published ESPset spectrum. X denotes the running frequency (1X).
+Set A is provided with ESPset; set B is computed from the published spectrum. X denotes the running frequency (1X).
 
 | Set | Features | Size |
 |---|---|---:|
@@ -16,7 +16,6 @@ All feature sets are computed from the published ESPset spectrum. X denotes the 
 
 - Random Forest [3] and XGBoost [4], both class-weighted.
 - Leave-one-pump-out: 11 folds, each fold trains on 10 pumps and tests on the held-out pump; predictions of the 11 folds are pooled (6,032 spectra, each tested once).
-- Model selection uses the training pumps only.
 
 ## Results (leave-one-pump-out, pooled)
 
@@ -29,9 +28,9 @@ All feature sets are computed from the published ESPset spectrum. X denotes the 
 | XGBoost | B (6) | 0.7752 | 0.5185 | 0.5410 | 0.1781 |
 | XGBoost | A+B (13) | 0.8937 | 0.7149 | 0.7464 | 0.0810 |
 
-Normal FPR is the share of healthy spectra flagged as a fault. XGBoost on set A reaches a Misalignment recall of 0.54.
+Normal FPR is the share of healthy spectra flagged as a fault. XGBoost on set A reaches a Misalignment recall of 0.540.
 
-**Reading.** The 7 provided indicators carry most of the information; adding the six peak amplitudes does not improve either model on unseen pumps.
+**Reading.** Set A alone gives the highest macro-F1 for both models. Set B alone is much weaker (0.466–0.519), and adding it to set A lowers macro-F1 (Random Forest 0.715 → 0.638, XGBoost 0.727 → 0.715).
 
 ## Feature importance
 
