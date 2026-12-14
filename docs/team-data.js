@@ -56,13 +56,6 @@ window.TEAM = {
     { model: "XGB", set: "B (6 harmonic peaks)", acc: 0.7752, f1: 0.5185, bacc: 0.5410, fpr: 0.1781 },
     { model: "XGB", set: "A+B", acc: 0.8937, f1: 0.7149, bacc: 0.7464, fpr: 0.0810 }
   ],
-  paperCompare: [
-    { metric: "Accuracy", paper: "91.47%", random: "94.56%", lopo: "90.77%" },
-    { metric: "Balanced accuracy", paper: "90.20%", random: "88.14%", lopo: "74.83%" },
-    { metric: "Macro-F1", paper: "not reported", random: "85.48%", lopo: "72.69%" },
-    { metric: "Normal false-positive rate", paper: "~20%", random: "4.33%", lopo: "6.08%" }
-  ],
-
   /* ---------------- Few-shot (new pump, K labelled samples per class) ---------------- */
   fewshot: {
     ladder: [ // Random Forest, 5-shot
@@ -124,10 +117,6 @@ window.TEAM = {
       ["FOSTER (CL)", 0.949, false], ["SLDA, integrated benchmark", 0.857, false], ["iCaRL, integrated benchmark", 0.852, false], ["GDumb (CL)", 0.763, false], ["Few-shot model, 5-shot", 0.717, true], ["LUCIR (CL)", 0.711, false],
       ["iCaRL (CL)", 0.671, false], ["Random Forest + 5 samples", 0.660, true], ["XGBoost, 7 features", 0.54, false],
       ["CL joint training", 0.237, false], ["Ding-TF", 0.04, false], ["Pure Transformer", 0.0143, false], ["Hybrid CNN-Transformer v2", 0.0, false]
-    ],
-    drop: [ // macro-F1 random split vs leave-one-pump-out
-      ["Random Forest, 7 features", 0.875, 0.715], ["XGBoost, 7 features", 0.855, 0.727], ["CL joint training", 0.819, 0.671],
-      ["SAP-TF, pre-trained", 0.758, 0.474], ["Ding-TF", 0.720, 0.564]
     ]
   },
   /* ---------------- Continual learning benchmark (26 methods) ---------------- */

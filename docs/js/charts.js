@@ -172,19 +172,18 @@ window.Charts = (function () {
     const prots = ["P2", "P3", "P4", "P2R"].filter(k => D.splits[k]);
     let prot = "P2", fold = 0, timer = null;
     function render() {
-      const F = prot === "P1" ? [{ train: [], val: [], test: [] }, {}, {}, {}, {}] : D.splits[prot];
+      const F = D.splits[prot];
       const f = F[fold];
       nodes.forEach((n, p) => {
         n.classList.remove("val", "test", "mixed");
-        if (prot === "P1") n.classList.add("mixed");
-        else if (f.test.includes(p)) n.classList.add("test");
+        if (f.test.includes(p)) n.classList.add("test");
         else if (f.val.includes(p)) n.classList.add("val");
       });
       $("splitName").textContent = RULES[prot][0]; $("splitRule").textContent = RULES[prot][1];
       $("foldLabel").textContent = `fold ${fold + 1} / ${F.length}`;
       gsap.fromTo(".pumpNode.test", { scale: 0.7 }, { scale: 1.15, duration: 0.5, ease: "back.out(3)" });
     }
-    const len = () => prot === "P1" ? 5 : D.splits[prot].length;
+    const len = () => D.splits[prot].length;
     $("foldPrev").onclick = () => { fold = (fold - 1 + len()) % len(); render(); };
     $("foldNext").onclick = () => { fold = (fold + 1) % len(); render(); };
     $("foldPlay").onclick = () => {
@@ -193,25 +192,6 @@ window.Charts = (function () {
     };
     tabs($("splitTabs"), prots, p => { prot = p; fold = 0; render(); }, prots.indexOf("P2"));
   }
-  function leak() {
-    const lb = D.leaderboard; if (!lb) return;
-    const order = (lb.P3 || []).slice().sort((a, b) => b.macro_f1 - a.macro_f1).slice(0, 9).map(r => r.method);
-    const val = (p, m) => { const r = (lb[p] || []).find(x => x.method === m); return r ? r.macro_f1 : null; };
-    make("leakChart", {
-      type: "bar",
-      data: {
-        labels: order, datasets: [
-          { label: "P1 random split (leaky)", data: order.map(m => val("P1", m)), backgroundColor: "#c4d2dd" },
-          { label: "P2 group k-fold", data: order.map(m => val("P2", m)), backgroundColor: "#3d8bfd" },
-          { label: "P3 leave-one-pump-out", data: order.map(m => val("P3", m)), backgroundColor: "#f2a600" }]
-      },
-      options: {
-        scales: { y: { min: 0, max: 1, title: { text: "macro-F1" } }, x: { grid: { display: false } } },
-        plugins: { title: { text: "Same model, three splits: the random split scores far higher" }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } }
-      }
-    });
-  }
-
   /* ---------------- CONTINUAL ---------------- */
   const METRICS = [
     { k: "macro_f1", label: "macro-F1" }, { k: "balanced_accuracy", label: "Balanced acc." }, { k: "accuracy", label: "Accuracy" },

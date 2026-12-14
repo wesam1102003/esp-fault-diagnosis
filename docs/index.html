@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset</title>
 <meta name="description" content="Fault diagnosis of electrical submersible pumps on ESPset: classical ML, Transformers, few-shot and continual learning, evaluated with pump-held-out cross-validation.">
-<link rel="stylesheet" href="css/style.css?v=20261214j">
+<link rel="stylesheet" href="css/style.css?v=20261214k">
 </head>
 <body>
 <div id="loader"><div class="ring"></div><p>Loading the pump model…</p></div>
@@ -168,12 +168,9 @@
   <div class="wrap">
     <h2 class="sec">Classical machine learning on engineered features</h2>
     <p class="muted">Random Forest <a class="cite" href="#refs" data-ref="4"></a> and XGBoost <a class="cite" href="#refs" data-ref="5"></a> (class-weighted) on three feature sets: <b>A</b>, the 7 indicators provided with ESPset (median amplitude over 0.08–0.13X, RMS and median over 0.98–1.02X, amplitudes at 1X and 2X, and the coefficients a, b of an exponential fit e<sup>aA+b</sup> to the spectrum up to 0.4X; X = running frequency); <b>B</b>, the peak amplitudes at 0.5X, 1X, 1.5X, 2X, 3X and 4X, following Rodrigues et al. (2023) <a class="cite" href="#refs" data-ref="3"></a>; and <b>A+B</b>, all 13. Results are leave-one-pump-out: 11 models, each tested on the pump it never saw.</p>
-    <div class="two">
+    <div>
       <div><h3 class="sub">Leave-one-pump-out, pooled over 11 folds</h3><div class="tblwrap" id="tcTable"></div>
         <p class="muted small">Normal FPR: share of healthy spectra flagged as a fault. Highlighted: highest macro-F1.</p></div>
-      <div><h3 class="sub">Reference paper (Rodrigues et al., 2023 <a class="cite" href="#refs" data-ref="3"></a>)</h3><div class="tblwrap" id="tcPaper"></div>
-        <p class="muted small">Paper values as quoted in the classical-ML study.</p>
-        <div class="callout">The reference paper reports 91.47 % accuracy on a random split, in which spectra of the same pump appear in training and test. It reports no pump-held-out result, so the two columns are not directly comparable: the right column is the stricter test.</div></div>
     </div>
     <h3 class="sub">Why the trees are explainable: feature importance (XGBoost, feature set A)</h3>
     <figure class="fig"><img src="fig/classical_importance.png" alt="XGBoost feature importance: gain on the training folds and permutation importance on the unseen pump" loading="lazy">
@@ -403,7 +400,7 @@
     </div>
     <h3 class="sub">Workstreams</h3>
     <div class="grid3 wsgrid">
-      <div class="ws"><b>Classical ML</b><p>Random Forest and XGBoost on three feature sets, reproduction of Rodrigues et al. (2023), feature-importance analysis.</p><a href="#t-classical">Section →</a></div>
+      <div class="ws"><b>Classical ML</b><p>Random Forest and XGBoost on three feature sets, harmonic peak features following Rodrigues et al. (2023), feature-importance analysis.</p><a href="#t-classical">Section →</a></div>
       <div class="ws"><b>Transformers</b><p>Encoder-only, CNN–Transformer hybrid, pure Transformer, Ding-TF and SAP-TF recipes; attention analysis.</p><a href="#t-transformers">Section →</a></div>
       <div class="ws"><b>Few-shot learning</b><p>Episodic embedding with prior-corrected logistic regression; 1- and 5-shot adaptation to a new pump.</p><a href="#t-fewshot">Section →</a></div>
       <div class="ws"><b>Continual learning</b><p>26-method class-incremental benchmark with statistical testing, robustness, memory and imbalance studies.</p><a href="#t-cl">Section →</a></div>
@@ -427,15 +424,15 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="data.js?v=20261214j"></script>
-<script src="team-data.js?v=20261214j"></script>
-<script src="js/hero.js?v=20261214j"></script>
-<script src="js/charts.js?v=20261214j"></script>
-<script src="js/dataset.js?v=20261214j"></script>
-<script src="js/team.js?v=20261214j"></script>
-<script src="js/control.js?v=20261214j"></script>
-<script src="pump-data.js?v=20261214j"></script>
-<script src="js/extras.js?v=20261214j"></script>
-<script src="js/main.js?v=20261214j"></script>
+<script src="data.js?v=20261214k"></script>
+<script src="team-data.js?v=20261214k"></script>
+<script src="js/hero.js?v=20261214k"></script>
+<script src="js/charts.js?v=20261214k"></script>
+<script src="js/dataset.js?v=20261214k"></script>
+<script src="js/team.js?v=20261214k"></script>
+<script src="js/control.js?v=20261214k"></script>
+<script src="pump-data.js?v=20261214k"></script>
+<script src="js/extras.js?v=20261214k"></script>
+<script src="js/main.js?v=20261214k"></script>
 </body>
 </html>

@@ -46,8 +46,6 @@ window.Team = (function () {
     const rows = T.classical || [];
     $("tcTable").innerHTML = `<table class="dt"><thead><tr><th>Model</th><th>Feature set</th><th>Accuracy</th><th>Macro-F1</th><th>Balanced acc.</th><th>Normal FPR</th></tr></thead><tbody>` +
       rows.map(r => `<tr${r.model === "XGB" && /^A /.test(r.set) ? ' class="best"' : ""}><td>${r.model === "RF" ? "Random Forest" : "XGBoost"}</td><td>${r.set}</td><td>${r.acc.toFixed(4)}</td><td>${r.f1.toFixed(4)}</td><td>${r.bacc.toFixed(4)}</td><td>${r.fpr.toFixed(4)}</td></tr>`).join("") + "</tbody></table>";
-    $("tcPaper").innerHTML = `<table class="dt"><thead><tr><th>Metric</th><th>Rodrigues et al. (2023), random split</th><th>XGBoost (A), leave-one-pump-out</th></tr></thead><tbody>` +
-      (T.paperCompare || []).map(r => `<tr><td>${r.metric}</td><td>${r.paper}</td><td><b>${r.lopo}</b></td></tr>`).join("") + "</tbody></table>";
   }
 
   /* ---------------- TRANSFORMERS ---------------- */
