@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset</title>
 <meta name="description" content="Fault diagnosis of electrical submersible pumps on ESPset: classical ML, Transformers, few-shot and continual learning, evaluated with pump-held-out cross-validation.">
-<link rel="stylesheet" href="css/style.css?v=20261214m">
+<link rel="stylesheet" href="css/style.css?v=20261214n">
 </head>
 <body>
 <div id="loader"><div class="ring"></div><p>Loading the pump model…</p></div>
@@ -119,9 +119,9 @@
     <div class="tblwrap"><table class="dt">
       <thead><tr><th>Paradigm</th><th>Training data</th><th>Validation / model selection</th><th>Test data</th></tr></thead>
       <tbody>
-        <tr><td><b>Classical ML</b></td><td>All spectra of 10 pumps (7 features per spectrum)</td><td>Training pumps only</td><td>All spectra of the held-out pump; 11 folds, each spectrum tested once</td></tr>
+        <tr><td><b>Classical ML</b></td><td>All spectra of 10 pumps (feature set A, B or A+B)</td><td>No separate validation set reported</td><td>All spectra of the held-out pump; 11 folds, each spectrum tested once</td></tr>
         <tr><td><b>Transformers</b></td><td>85 % of the spectra of the 10 training pumps</td><td>15 % of the training-pump spectra, stratified; checkpoint chosen by validation macro-F1</td><td>All spectra of the held-out pump; 11 folds</td></tr>
-        <tr><td><b>Few-shot learning</b></td><td>Episodes sampled from the 10 training pumps only</td><td>Training pumps only</td><td>Held-out pump: K = 1 or 5 labelled spectra per class form the support set, all its other spectra are the queries; 10 draws per pump</td></tr>
+        <tr><td><b>Few-shot learning</b></td><td>Episodes sampled from the 10 training pumps only</td><td>Encoder on training pumps; prior shift τ chosen from a small set of values on the 11 pumps (see Limitations)</td><td>Held-out pump: K = 1 or 5 labelled spectra per class form the support set, all its other spectra are the queries; 10 draws per pump</td></tr>
         <tr><td><b>Continual learning</b></td><td>The 10 training pumps, presented in 3 stages (classes arrive over time); the model keeps only a small replay memory</td><td>Hyper-parameters tuned once on the validation pumps of P2 fold 0 (20 trials per method), then frozen</td><td>All spectra of the held-out pump, scored after every stage; 11 folds × 5 seeds (integrated benchmark: 3 seeds)</td></tr>
       </tbody></table></div>
     <p class="muted small">Normal spectra appear in both training and test, always from different pumps.</p>
@@ -438,15 +438,15 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="data.js?v=20261214m"></script>
-<script src="team-data.js?v=20261214m"></script>
-<script src="js/hero.js?v=20261214m"></script>
-<script src="js/charts.js?v=20261214m"></script>
-<script src="js/dataset.js?v=20261214m"></script>
-<script src="js/team.js?v=20261214m"></script>
-<script src="js/control.js?v=20261214m"></script>
-<script src="pump-data.js?v=20261214m"></script>
-<script src="js/extras.js?v=20261214m"></script>
-<script src="js/main.js?v=20261214m"></script>
+<script src="data.js?v=20261214n"></script>
+<script src="team-data.js?v=20261214n"></script>
+<script src="js/hero.js?v=20261214n"></script>
+<script src="js/charts.js?v=20261214n"></script>
+<script src="js/dataset.js?v=20261214n"></script>
+<script src="js/team.js?v=20261214n"></script>
+<script src="js/control.js?v=20261214n"></script>
+<script src="pump-data.js?v=20261214n"></script>
+<script src="js/extras.js?v=20261214n"></script>
+<script src="js/main.js?v=20261214n"></script>
 </body>
 </html>
