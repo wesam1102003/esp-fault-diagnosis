@@ -122,25 +122,25 @@ def lopo_pump_table(df, methods):
     return t
 
 
-def fig_leakage(agg):
+def fig_protocols(agg):
     ms = [m for m in ["Joint-LGBM", "Joint", "Replay-LGBM", "iCaRL", "ER-CB-BFT", "GDumb", "SLDA", "ER", "Finetune"]
           if m in set(agg.method)]
-    prots = [p for p in ["P1", "P2", "P3", "P4"] if p in set(agg.protocol)]
-    colors = {"P1": "#ec4647", "P2": "#257de0", "P3": "#6a4ce2", "P4": "#00b894"}
+    prots = [p for p in ["P2", "P3", "P4"] if p in set(agg.protocol)]
+    colors = {"P2": "#257de0", "P3": "#6a4ce2", "P4": "#00b894"}
     fig, ax = plt.subplots(figsize=(10, 4))
     w = 0.8 / len(prots)
     x = np.arange(len(ms))
     for i, p in enumerate(prots):
         a = agg[agg.protocol == p].set_index("method").reindex(ms)
         ax.bar(x + i * w - 0.4 + w / 2, a["macro_f1_mean"], w * 0.92, yerr=a["macro_f1_std"],
-               color=colors[p], label={"P1": "P1 random 5-fold (leaky)", "P2": "P2 group k-fold",
+               color=colors[p], label={"P2": "P2 group k-fold",
                                        "P3": "P3 LOPO", "P4": "P4 leave-3-out"}[p], capsize=2,
                error_kw={"lw": 0.8})
     ax.set_xticks(x); ax.set_xticklabels(ms, rotation=20)
     ax.set_ylabel("Macro-F1 (pooled over folds)"); ax.set_ylim(0, 1)
     ax.legend(ncol=4, loc="upper right", frameon=False, fontsize=8)
-    ax.set_title("Random splits overstate every method: the pump leak")
-    fig.savefig(FIG / "fig_leakage_gap.png"); plt.close(fig)
+    ax.set_title("Macro-F1 under the pump-held-out protocols")
+    fig.savefig(FIG / "fig_protocol_comparison.png"); plt.close(fig)
 
 
 def fig_main_bar(agg, protocol="P2"):
@@ -376,7 +376,7 @@ if __name__ == "__main__":
         a8, _ = runner.pooled(p8, group=["protocol", "method"])
         md_table(sort_methods(a8), ["accuracy", "macro_f1", "balanced_accuracy", "recall_misalignment", "recall_rubbing"],
                  ["method"], TAB / "leaderboard_P8")
-        fig_leakage(agg)
+        fig_protocols(agg)
         for p in ["P2", "P3"]:
             fig_main_bar(agg, p); fig_pareto(agg, p)
         fig_rmatrix(main, "P2")

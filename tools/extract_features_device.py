@@ -9,7 +9,7 @@ Feature sets
   A+H  : both (default)
   BINS : 0-4X log spectrum max-pooled into 0.05X bins (80 values), for an ablation
 All features are computed per sample from that sample alone (no dataset statistics), so the
-feature step cannot leak across splits. Scaling is fitted on training rows only (see pipeline).
+feature step carries no information across splits. Scaling is fitted on training rows only (see pipeline).
 """
 from __future__ import annotations
 

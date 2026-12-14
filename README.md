@@ -1,216 +1,189 @@
 <div align="center">
 
-# ESP Fault Diagnosis: Multi-Paradigm AI Benchmark
+# ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset
 
-**Anomaly detection and fault diagnosis for Electrical Submersible Pumps (ESPs), benchmarked across classical ML, sequence deep learning, few-shot meta-learning (TEML) and continual learning, on splits that never let a model see the pump it is tested on.**
+**Fault diagnosis of Electrical Submersible Pumps (ESPs) from the published vibration spectra of the ESPset dataset, benchmarked across classical machine learning, Transformers, few-shot learning and continual learning under leakage-aware K-fold cross-validation: every model is tested on pumps it never saw in training.**
 
-[**Live website and control room**](https://wesam1102003.github.io/esp-fault-diagnosis/) ·
-[Final report (PDF)](report/ESP_MultiParadigm_Final_Report.pdf) ·
-[Defense deck (PPTX)](report/ESP_MultiParadigm_Final_Defense.pptx)
+[**Project website**](https://wesam1102003.github.io/esp-fault-diagnosis/) ·
+[Study reports](studies/) ·
+[Integrated benchmark report](report/integrated_benchmark_report.md) ·
+[Result tables](results/tables/)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
 ![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-serving-005CED?logo=onnx&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-WebSocket-009688?logo=fastapi&logoColor=white)
-![three.js](https://img.shields.io/badge/three.js-3D-000000?logo=threedotjs&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-<a href="https://wesam1102003.github.io/esp-fault-diagnosis/"><img src="docs/shots/hero.png" width="49%" alt="Website hero: 3D ESP pump"></a>
-<a href="https://wesam1102003.github.io/esp-fault-diagnosis/#control"><img src="docs/shots/control.png" width="49%" alt="SCADA-style control room"></a>
-
-*Graduation project, Department of Computer Engineering, 2026–2027 · Advisor: Dr. Rami Zewail*
+*Graduation project, Department of Computer Engineering, 2026–2027 · Supervisor: Dr. Rami Zewail*
 
 </div>
 
 ---
 
-## Highlights
-
-| | Result (unseen pumps, leave-one-pump-out) |
-|---|---|
-| Best overall model | **XGBoost (7 features): macro-F1 0.733, AUC 0.963** |
-| Best on the rarest fault | **iCaRL (continual learning): Misalignment recall 0.90**, learning faults one stage at a time |
-| New pump, 5 labelled samples per class | **LightGBM: macro-F1 0.825, accuracy 93.8%** (3 seeds) |
-| The leak, measured | Random splits (P1) inflate macro-F1 from 0.70 to **0.91** for the same model |
-| Serving | 10 models exported to ONNX; FastAPI end to end **2.4–3.3 ms per request** (p50) |
-
-Every choice (hyper-parameters, losses, buffer sizes) was made on **validation pumps only**; test pumps were never used for tuning. Negative results are reported as found (see [Findings](#findings)).
-
 ## Contents
 
-- [Dataset](#dataset) · [Evaluation protocols](#evaluation-protocols-splits) · [Paradigms and methods](#paradigms-and-methods)
-- [Results](#results) · [Findings](#findings) · [System architecture](#system-architecture)
-- [Quick start](#quick-start) · [Repository layout](#repository-layout) · [References](#references) · [Credits](#credits)
+[Dataset](#dataset) · [Validation protocol](#validation-protocol) · [Metrics](#metrics) · [Workstreams](#workstreams) · [Results](#results) · [Integrated benchmark](#integrated-benchmark) · [Repository layout](#repository-layout) · [Reproduction](#reproduction) · [References](#references)
 
 ## Dataset
 
-[ESPset](https://data.mendeley.com/datasets/m268jsw339/3) (NINFA-UFES): 6,032 order-normalised vibration spectra (12,103 bins, bin 3003 = 1X running speed) from **11 pumps** and **5 conditions**.
+ESPset [1] is a public dataset of vibration measurements from accelerometers on **11 electrical submersible pumps** used in offshore oil exploration. It publishes, for each measurement, the **frequency spectrum** and 7 derived features; the raw time-domain signals are not public, so every model here works from the published spectrum.
 
-| Normal | Unbalance | Faulty sensor | Rubbing | Misalignment |
-|---:|---:|---:|---:|---:|
-| 4,801 | 576 | 295 | 290 | **70 (pumps 4 and 9 only)** |
+- **6,032 spectra**, each with **12,103 bins**, order-normalised to the running frequency X: bin 3003 = 1X, 6006 = 2X; amplitudes are vibration velocities in inches per second.
+- **5 classes**, highly imbalanced (largest : smallest = 68.6 : 1):
 
-The data are not redistributed here. Download ESPset, then build the feature cache (7 given features, 38 harmonic features, 0.05X and 0.01X spectral bins):
+| Class | Spectra | Share | Pumps containing it |
+|---|---:|---:|---:|
+| Normal | 4,801 | 79.59 % | 11 / 11 |
+| Unbalance | 576 | 9.55 % | 11 / 11 |
+| Faulty sensor | 295 | 4.89 % | 7 / 11 |
+| Rubbing | 290 | 4.81 % | 7 / 11 |
+| Misalignment | 70 | 1.16 % | 2 / 11 (pumps 4 and 9) |
 
-```bash
-python tools/build_feature_cache.py path/to/ESPset      # folder with features.csv and spectrum.csv -> data/feature_cache.npz
-```
+- **7 provided features:** median amplitude over 0.08–0.13X; RMS and median over 0.98–1.02X; amplitudes at 1X and 2X; coefficients *a*, *b* of an exponential fit e<sup>aA+b</sup> to the amplitudes up to 0.4X.
 
-## Evaluation protocols (splits)
+Per-pump composition: [`results/tables/dataset_pump_by_class.md`](results/tables/dataset_pump_by_class.md). The data are not redistributed here; download ESPset from its [Mendeley Data page](https://data.mendeley.com/datasets/m268jsw339/3).
 
-The pump, not the sample, is the unit of generalisation. All protocols live in [`espcl/splits.py`](espcl/splits.py) and are checked for leakage.
+## Validation protocol
+
+Spectra from one pump are strongly correlated, so a model that has seen a pump in training scores optimistically on the remaining spectra of that pump [2]. **Every split is therefore made at pump level first**: whole pumps are assigned to training, validation or test, and only then are spectra drawn. No spectrum of a test pump is used for training, scaling or model selection, and every fold is checked in code for pump overlap ([`espcl/splits.py`](espcl/splits.py)).
 
 | Protocol | Rule | Role |
 |---|---|---|
-| **P1** Stratified random 5-fold | Samples shuffled regardless of pump | Leakage reference only |
-| **P2** Stratified group 4-fold | Whole pumps held out; pumps 4 and 9 in different folds | **Primary benchmark** |
-| **P2R** Repeated group partitions | 5 different pump partitions | Partition sensitivity (proposed) |
-| **P3** Leave-one-pump-out | 11 folds; absent classes masked (NaN), never scored 0 or 1 | **Headline numbers** |
-| **P4** Leave-3-pumps-out ×10 | Minority classes present in every test set | Robustness |
-| **P5** 10 / 25 / 50 % training data | Same test pumps | Low-data regime |
-| **P6** Temporal | Dropped: ESPset has no timestamps | – |
-| **P7** Per-pump calibration | 5 labelled samples per class from the new pump | Commissioning a new pump |
-| **P8** Leave-one-Misalignment-pump-out | Train Misalignment on pump 4, test on 9, and back | Rare-fault transfer (proposed) |
+| **P3** | Leave-one-pump-out, 11 folds; predictions of the 11 held-out pumps pooled (each spectrum tested once) | **Primary** |
+| **P2** | Group 4-fold by pump; pumps 4 and 9 in different folds, so Misalignment is always present in training | Model selection, robustness |
+| **P2R** | P2 repeated over 5 different pump partitions | Sensitivity to the partition |
+| **P4** | Leave-3-pumps-out, 10 draws, minority classes present in every test set | Robustness |
+| **P5** | 10 / 25 / 50 % of the training data, same test pumps | Low-data regime |
+| **P7** | 5 labelled spectra per class of the test pump added to training | Commissioning a new pump |
+| **P8** | Misalignment learned on one of pumps 4 / 9 and tested on the other | Rare-fault transfer |
 
-## Paradigms and methods
+A temporal protocol is not applicable: ESPset has no timestamps. Training and test data of each paradigm are summarised in [Workstreams](#workstreams).
 
-| Paradigm | Methods | Input |
-|---|---|---|
-| Classical ML | Random Forest, XGBoost, LightGBM | 7 given + 38 harmonic features |
-| Sequence deep learning | Transformer on MTST tokens, GRU, LSTM, 1D-CNN | 0–4X spectrum, 400 bins → 20 tokens |
-| Few-shot meta-learning | **TEML** (MTST + Transformer embedding + IIO loss), ProtoNet (TEE), MLP-IIO | 400-bin spectrum, 5-way 5-shot episodes |
-| Continual learning (scenario S1: [Normal, Unbalance, Sensor] → [Rubbing] → [Misalignment]) | iCaRL, SLDA, GDumb, ER (+ class-balanced, ACE, BFT), DER++, LwF, EWC, Replay-LGBM, Finetune / Joint / Cumulative bounds | Harmonic features |
+## Metrics
 
-Class imbalance is handled with class-balanced memory, weighted / focal / balanced-softmax losses, and NaN-masked metrics (ablation in the report, §6.8).
+Normal is 79.6 % of the spectra, so a classifier that always answers "Normal" reaches 79.6 % accuracy. Models are therefore ranked by **macro-F1**, which weights the five classes equally:
+
+F1<sub>macro</sub> = (1/K) Σ<sub>k</sub> 2 P<sub>k</sub> R<sub>k</sub> / (P<sub>k</sub> + R<sub>k</sub>), with precision P<sub>k</sub> = TP<sub>k</sub> / (TP<sub>k</sub> + FP<sub>k</sub>), recall R<sub>k</sub> = TP<sub>k</sub> / (TP<sub>k</sub> + FN<sub>k</sub>) and K = 5.
+
+Also reported: balanced accuracy (mean recall over classes), Normal false-alarm rate (1 − R<sub>Normal</sub>), Misalignment recall, and for continual learning the average forgetting and backward transfer. Classes absent from a held-out pump are masked (NaN), never scored 0 or 1. Methods are compared with a Friedman test over pump blocks followed by Holm-corrected Wilcoxon signed-rank tests.
+
+## Workstreams
+
+| Paradigm | Study | Input | Training data | Test data | Details |
+|---|---|---|---|---|---|
+| Classical ML | Random Forest, XGBoost on three feature sets; feature importance | 7 provided features; 6 harmonic peak amplitudes; both | All spectra of 10 pumps | Held-out pump, 11 folds | [studies/classical-ml](studies/classical-ml/) |
+| Transformers | Pure Transformer, CNN–Transformer hybrid, Ding-TF and SAP-TF recipes; attention analysis | Full spectrum, patch tokens | 85 % of the spectra of 10 pumps (15 % validation) | Held-out pump, 11 folds | [studies/transformers](studies/transformers/) |
+| Few-shot learning | Episodic embedding with prior-corrected logistic regression; 1- and 5-shot | 7 provided features | Episodes from the 10 training pumps | Held-out pump: K = 1 or 5 labelled spectra per class as support, the rest as queries | [studies/few-shot](studies/few-shot/) |
+| Continual learning | 26-method class-incremental benchmark with statistical testing | 7 provided features, memory M = 50 | 10 pumps in 3 stages (classes arrive over time) | Held-out pump after every stage | [studies/continual-learning](studies/continual-learning/) |
+| Integrated benchmark | One pipeline across the paradigms; TEML meta-learning; ONNX deployment; streaming service | 45 spectral features or 20 spectrum tokens | As in each paradigm | Held-out pump | [Integrated benchmark](#integrated-benchmark) |
 
 ## Results
 
-### Four paradigms on the same test (P3, seed 0, pooled over 11 folds)
+Macro-F1 on the held-out pump (P3, leave-one-pump-out). Each value links to the study that produced it; compare values only within one block, since the blocks differ in how many labelled spectra of the test pump a model may use.
 
-| Paradigm | Model | Accuracy | macro-F1 | macro AUC | Misalignment recall |
-|---|---|---:|---:|---:|---:|
-| Classical | XGBoost (A) | 0.903 | **0.733** | 0.963 | 0.643 |
-| Classical | Random Forest (A) | 0.903 | 0.732 | 0.965 | 0.571 |
-| Classical | LightGBM (A+H) | 0.902 | 0.700 | 0.959 | 0.443 |
-| Continual | SLDA (no memory) | 0.839 | 0.665 | 0.955 | 0.857 |
-| Continual | iCaRL (M = 200) | 0.821 | 0.659 | **0.968** | **0.900** |
-| Continual | Replay-LGBM (M = 200) | 0.777 | 0.579 | 0.952 | 0.714 |
-| Few-shot | TEML encoder + ProtoNet | 0.710 | 0.439 | 0.778 | 0.000 |
-| Sequence DL | Transformer (MTST, CE) | 0.708 | 0.435 | 0.792 | 0.000 |
-| Sequence DL | GRU / LSTM (MTST tokens) | 0.56 / 0.50 | 0.335 / 0.294 | 0.772 / 0.728 | ≈ 0 |
-| Sequence DL | 1D-CNN (spectrum) | 0.526 | 0.309 | 0.658 | 0.000 |
+**No labelled spectra of the test pump**
 
-Full table with latency, memory, parameters and ONNX size: [`results/tables/mlops_benchmark.md`](results/tables/mlops_benchmark.md).
+| Paradigm | Model | Macro-F1 | Misalignment recall | Study |
+|---|---|---:|---:|---|
+| Classical ML | XGBoost, 7 provided features | 0.733 | 0.643 | Integrated benchmark (seed 0) |
+| Classical ML | XGBoost, 7 provided features | 0.727 | 0.54 | [Classical ML](studies/classical-ml/) |
+| Classical ML | Random Forest, 7 provided features | 0.715 | – | [Classical ML](studies/classical-ml/) |
+| Continual learning | iCaRL, 45 features, M = 200 | 0.679 | 0.852 | [Integrated benchmark](studies/continual-learning/#integrated-benchmark-a-second-implementation-of-s1) (3 seeds) |
+| Continual learning | Joint training (upper bound) | 0.671 | 0.237 | [Continual learning](studies/continual-learning/) |
+| Continual learning | SLDA, 45 features, no memory | 0.667 | 0.857 | [Integrated benchmark](studies/continual-learning/#integrated-benchmark-a-second-implementation-of-s1) (3 seeds) |
+| Transformers | SAP-TF, no pre-training | 0.578 | – | [Transformers](studies/transformers/) |
+| Continual learning | iCaRL, 7 features, M = 50 | 0.567 | 0.671 | [Continual learning](studies/continual-learning/) |
+| Transformers | Ding-TF | 0.564 | – | [Transformers](studies/transformers/) |
+| Transformers | Pure Transformer | 0.493 | 0.014 | [Transformers](studies/transformers/) |
+| Transformers | Hybrid CNN–Transformer v2 | 0.464 | 0.000 | [Transformers](studies/transformers/) |
+| Sequence model | Transformer on 20 spectrum tokens | 0.435 | 0.000 | Integrated benchmark (seed 0) |
 
-### Continual learning leaderboard (P3, 3 seeds)
+**5 labelled spectra per class of the test pump**
 
-| Method | macro-F1 | Balanced acc. | Misalignment recall | Forgetting |
-|---|---:|---:|---:|---:|
-| Joint-LGBM (offline reference) | 0.697 ± 0.010 | 0.714 | 0.462 | n/a |
-| **iCaRL** | **0.679 ± 0.013** | **0.838** | 0.852 | 0.022 |
-| **SLDA** | 0.667 | 0.797 | **0.857** | 0.040 |
-| GDumb | 0.628 ± 0.017 | 0.790 | 0.767 | 0.045 |
-| Replay-LGBM | 0.625 ± 0.035 | 0.791 | 0.795 | 0.079 |
-| ER-CB-BFT | 0.619 ± 0.015 | 0.765 | 0.648 | 0.080 |
-| ER | 0.407 ± 0.021 | 0.356 | 0.152 | 0.419 |
-| EWC / LwF | 0.409 / 0.379 | 0.52 / 0.46 | ≈ 0 | – |
+| Paradigm | Model | Macro-F1 | Misalignment recall | Study |
+|---|---|---:|---:|---|
+| Classical ML | LightGBM, 45 features + 5 spectra | 0.825 | 0.75 | Integrated benchmark, FS2 (3 seeds) |
+| Classical ML | Random Forest + 5 spectra, classes of the pump known | 0.812 | 0.660 | [Few-shot](studies/few-shot/) |
+| Few-shot learning | Few-shot model, 5-shot, classes of the pump known | 0.805 | 0.717 | [Few-shot](studies/few-shot/) |
+| Few-shot learning | Prototypical network on the TEML encoder | 0.487 | 0.433 | Integrated benchmark, FS2 (3 seeds) |
+| Few-shot learning | TEML with the IIO loss | 0.330 | 0.439 | Integrated benchmark, FS2 (3 seeds) |
 
-All protocols: [`results/tables/`](results/tables) (`leaderboard_P1..P4/P8.md`, `p7_calibration.md`, `p5_lowdata_macro_f1.md`, `imbalance_ablation_*.md`, …).
+**Main observations**
 
-### Few-shot (TEML), 3 seeds
+1. Every score is measured on pumps the model never saw, so it estimates performance on a new installation.
+2. Classical trees on the 7 provided features lead without adaptation: XGBoost reaches macro-F1 0.727–0.733 in two independent implementations.
+3. Transformers locate the 1X region without hand-made features but over-fit the 10 training pumps; the best reaches 0.578.
+4. A few labelled spectra of the new pump help more than a new architecture: 0.805–0.825 with 5 spectra per class.
+5. Continual learning adds faults without retraining: iCaRL reaches 0.679 after three stages and finds 85 % of Misalignment.
+6. With 11 pumps, Rubbing and Misalignment keep macro-F1 at or below 0.83 in every setting; data from more pumps is the most promising next step.
 
-| Setting | LightGBM (A+H) | MLP-IIO | ProtoNet (TEE) | TEML (IIO) | TEML (IIO+CE) |
-|---|---:|---:|---:|---:|---:|
-| FS1 fleet prototypes | 0.691 | 0.432 | 0.449 | 0.280 | 0.318 |
-| FS2 new pump, 5-shot | **0.825** | 0.501 | 0.487 | 0.330 | 0.316 |
-| FS3 novel fault, 5-shot | 0.477 | 0.435 | 0.468 | 0.234 | 0.221 |
+## Integrated benchmark
 
-macro-F1. Details: [`results/tables/fewshot_test.md`](results/tables/fewshot_test.md).
+A single pipeline (this repository's code) that re-runs the paradigms on common splits and adds deployment. Full technical report: [`report/integrated_benchmark_report.md`](report/integrated_benchmark_report.md).
 
-<p align="center">
-<img src="results/figures/fig_leakage_gap.png" width="48%" alt="Leakage gap between random and pump-grouped splits">
-<img src="results/figures/fig_pareto_P3.png" width="48%" alt="macro-F1 vs Misalignment recall">
-</p>
-
-## Findings
-
-1. **The split decides the score.** Random splits (P1) let the model memorise the pump; the same LightGBM drops from 0.91 to 0.70 macro-F1 on unseen pumps.
-2. **Trees lead overall, continual learners catch the rare fault.** iCaRL and SLDA learn faults one stage at a time and still find 85–90% of Misalignment on unseen pumps, against 44–64% for the trees.
-3. **Five labelled samples from a new pump are the biggest practical gain** (macro-F1 0.83, accuracy 94%).
-4. **Raw-spectrum deep models do not transfer across 11 pumps** (macro-F1 0.29–0.44): they learn pump identity as easily as the fault.
-5. **Negative result, reported as found:** the paper's IIO loss trained less stably than the plain prototypical loss on ESPset (0.28 vs 0.45, FS1), across λ ∈ [0.02, 0.5] and α ∈ [1, 5] tried on validation pumps.
-6. EWC, LwF and fine-tuning fail in class-incremental fault diagnosis; use replay with prototypes (iCaRL) or SLDA.
-
-## System architecture
+- **Features.** 45 per spectrum: the 7 provided plus 38 computed from the spectrum: log peak and band RMS at 0.5X, 1X, 1.5X, 2X, 2.5X, 3X and 4X; 8 noise floors between harmonics; 6 harmonic-to-1X ratios; 2 signal-to-floor ratios at 1X and 2X; total and sub-synchronous RMS; harmonic energy share; spectral centroid, spread, entropy, skewness and kurtosis ([`espcl/features.py`](espcl/features.py)). Each feature is computed from one spectrum alone; scalers are fitted on training rows only.
+- **Continual learning.** 16 strategies under scenario S1 with M = 200 and 3 seeds, including SLDA [3], iCaRL [4], Replay-LGBM and ER-CB-BFT; tuning on validation pumps only (1,272 runs), frozen in [`results/frozen_config.json`](results/frozen_config.json).
+- **Few-shot meta-learning.** TEML [5]: spectrum resampled to 400 bins and cut into 20 tokens, Transformer embedding, IIO metric loss, nearest-prototype classification; settings FS1 (fleet prototypes), FS2 (new pump, 5-shot), FS3 (novel fault, 5-shot) ([`espcl/teml.py`](espcl/teml.py)).
+- **Deployment.** 10 models exported to ONNX with a registry ([`results/models/`](results/models/)); quality, training cost, memory and latency in [`results/tables/mlops_benchmark.md`](results/tables/mlops_benchmark.md).
+- **Service.** FastAPI + ONNX Runtime with an asynchronous inference queue, REST and WebSocket streaming ([`service/`](service/)). End-to-end on localhost: REST p50 2.4–3.3 ms per request ([`results/tables/e2e_latency.md`](results/tables/e2e_latency.md)).
 
 ```mermaid
 flowchart LR
-  A[ESPset spectra] --> B[Feature cache<br/>harmonics + MTST bins]
-  B --> C[Benchmarks<br/>P1–P8 splits · 4 paradigms]
-  C --> D[results/ tables, figures]
-  C --> E[ONNX export + registry.json]
-  E --> F[FastAPI service<br/>asyncio queue · 4 workers]
+  A[ESPset spectra] --> B[Feature cache<br/>45 features · 20 spectrum tokens]
+  B --> C[Benchmarks<br/>pump-held-out splits · 4 paradigms]
+  C --> D[results/ tables and figures]
+  C --> E[ONNX export + registry]
+  E --> F[FastAPI service<br/>async queue · 4 workers]
   F -->|REST /predict| G[Clients]
-  F -->|WebSocket /ws/stream| H[Control room<br/>three.js · GSAP · Chart.js]
+  F -->|WebSocket /ws/stream| H[Website control room]
   D --> H
 ```
 
-| Service endpoint | Purpose |
-|---|---|
-| `POST /predict` | features → labels + class probabilities |
-| `GET /models` · `/metrics` · `/health` | registry, rolling p50/p95/p99 latency, status |
-| `WS /ws/stream?pump=4&model=...&hz=10` | live telemetry replay with prediction, alert flag and latency |
+## Repository layout
 
-End-to-end (localhost, ONNX Runtime, 1 thread): REST p50 2.4–3.3 ms; batch-256 0.05–0.34 ms per sample; WebSocket keeps a 5 ms interval. See [`results/tables/e2e_latency.md`](results/tables/e2e_latency.md).
+```
+studies/      the four team studies: method, protocol, results and sources (one README each)
+espcl/        integrated-benchmark package: features, splits, continual-learning strategies, TEML, pipeline, metrics
+scripts/      tuning, benchmark runs, analysis, few-shot, deployment profiling, latency test, website data export
+service/      FastAPI + ONNX Runtime inference service
+tools/        feature-cache builders for the ESPset spectrum
+results/      tables/ (Markdown + CSV), figures/, models/ (ONNX + registry), frozen configuration
+report/       technical report of the integrated benchmark
+docs/         project website (GitHub Pages)
+```
 
-## Quick start
+## Reproduction
 
 ```bash
 git clone https://github.com/wesam1102003/esp-fault-diagnosis.git
 cd esp-fault-diagnosis
 pip install -r requirements.txt
-python tools/build_feature_cache.py path/to/ESPset        # once
+python tools/build_feature_cache.py path/to/ESPset      # folder with features.csv and spectrum.csv
 
-# continual-learning benchmark
 python scripts/tune.py                       # tuning on validation pumps -> results/frozen_config.json
 python scripts/run_main.py main              # also: p2r p5 p7 buffer imbalance features plastic
-python scripts/analyze.py                    # tables + figures
-
-# other paradigms
+python scripts/analyze.py                    # tables and figures
 python scripts/run_fewshot.py test           # TEML few-shot (FS1–FS3)
-python scripts/mlops_benchmark.py            # 11 models: quality, cost, ONNX export, registry
+python scripts/mlops_benchmark.py            # quality, cost, ONNX export, registry
 
-# serving + website
-uvicorn service.app:app --port 8000          # API docs at http://localhost:8000/docs
-python scripts/e2e_latency.py                # end-to-end latency test
+uvicorn service.app:app --port 8000          # API documentation at http://localhost:8000/docs
+python scripts/e2e_latency.py                # end-to-end latency
 python scripts/export_web_data.py docs/data.js
 ```
 
-The website is static: open [`docs/index.html`](docs/index.html) locally, or visit the [live page](https://wesam1102003.github.io/esp-fault-diagnosis/). With the service running, the control room's **Live API** button streams from `ws://localhost:8000`.
-
-## Repository layout
-
-```
-espcl/        core package: features, splits (P1–P8), 16 CL strategies, TEML (teml.py), pipeline, metrics
-scripts/      tune, run_main, analyze, run_fewshot, mlops_benchmark, e2e_latency, tsne_maps, export_web_data
-service/      FastAPI + ONNX Runtime service (README inside)
-tools/        build_feature_cache.py and the scripts used to extract features from the raw spectrum
-results/      tables/ (md + csv), figures/, models/ (*.onnx + registry.json), frozen configs, t-SNE
-report/       final report (PDF + Markdown source), defense deck (PPTX), literature matrix, build scripts
-docs/         the website (GitHub Pages)
-```
-
-Raw per-run logs (`results/raw_*.jsonl`, about 70 MB, with every prediction) are kept out of git and can be regenerated with the scripts above.
+The website is static: open [`docs/index.html`](docs/index.html) locally or visit the [project website](https://wesam1102003.github.io/esp-fault-diagnosis/). Raw per-run logs (about 70 MB, with every prediction) are kept out of git and are regenerated by the scripts above. The code of the 26-method continual-learning study is in [Abdelrahman-288/esp-multiparadigm-benchmark](https://github.com/Abdelrahman-288/esp-multiparadigm-benchmark).
 
 ## References
 
-- ESPset: NINFA-UFES, *ESPset: vibration dataset of electrical submersible pumps*, Mendeley Data, [doi:10.17632/m268jsw339](https://data.mendeley.com/datasets/m268jsw339/3).
-- K. Li, L. Wang, X. Gao, L. Zhang, *Transformer-enhanced meta-learning for few-shot fault diagnosis of electric submersible pump*, Expert Systems with Applications 284 (2025) 127851.
-- Rebuffi et al., *iCaRL*, CVPR 2017 · Hayes & Kanan, *Deep Streaming LDA*, CVPR-W 2020 · Snell et al., *Prototypical Networks*, NeurIPS 2017.
-- Full literature matrix: [`report/literature_matrix.md`](report/literature_matrix.md).
+1. F. M. Varejão, L. H. S. Mello, M. P. Ribeiro, T. Oliveira-Santos, A. L. Rodrigues, "An open source experimental framework and public dataset for vibration-based fault diagnosis of electrical submersible pumps used on offshore oil exploration," *Knowledge-Based Systems* 288, 111452 (2024). [doi:10.1016/j.knosys.2024.111452](https://doi.org/10.1016/j.knosys.2024.111452)
+2. S. Kapoor, A. Narayanan, "Leakage and the reproducibility crisis in machine-learning-based science," *Patterns* 4(9), 100804 (2023). [doi:10.1016/j.patter.2023.100804](https://doi.org/10.1016/j.patter.2023.100804)
+3. T. L. Hayes, C. Kanan, "Lifelong machine learning with deep streaming linear discriminant analysis," CVPR Workshops, 887–896 (2020). [doi:10.1109/CVPRW50498.2020.00118](https://doi.org/10.1109/CVPRW50498.2020.00118)
+4. S.-A. Rebuffi, A. Kolesnikov, G. Sperl, C. H. Lampert, "iCaRL: Incremental classifier and representation learning," CVPR, 5533–5542 (2017). [doi:10.1109/CVPR.2017.587](https://doi.org/10.1109/CVPR.2017.587)
+5. K. Li, L. Wang, X. Gao, L. Zhang, "Transformer-enhanced meta-learning for few-shot fault diagnosis of electric submersible pump," *Expert Systems with Applications* 284, 127851 (2025). [doi:10.1016/j.eswa.2025.127851](https://doi.org/10.1016/j.eswa.2025.127851)
 
-## Credits
+Method-specific references are listed in each study and in the report's literature matrix.
 
-Graduation project *Multi-Paradigm AI Benchmarking for Anomaly Detection and Fault Diagnosis in Electrical Submersible Pumps*, Department of Computer Engineering, academic year 2026–2027, supervised by **Dr. Rami Zewail**. Earlier team continual-learning work: [Abdelrahman-288/esp-multiparadigm-benchmark](https://github.com/Abdelrahman-288/esp-multiparadigm-benchmark).
+## License
 
 Code released under the [MIT License](LICENSE). ESPset belongs to its authors and is used under its own licence.

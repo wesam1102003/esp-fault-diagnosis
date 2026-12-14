@@ -15,7 +15,7 @@ FROZEN = json.load(open(ROOT / "results" / "frozen_config.json"))
 FS = FROZEN["features"]
 METHODS = FROZEN["methods"]          # {method: cfg}
 SEEDS = [0, 1, 2]
-NFOLDS = {"P1": 5, "P2": 4, "P2R": 20, "P3": 11, "P4": 10, "P5_10": 4, "P5_25": 4, "P5_50": 4,
+NFOLDS = {"P2": 4, "P2R": 20, "P3": 11, "P4": 10, "P5_10": 4, "P5_25": 4, "P5_50": 4,
           "P7_5shot": 11}
 TOP = FROZEN.get("top", list(METHODS))
 
@@ -34,7 +34,7 @@ def jobs_for(protocols, methods, seeds=SEEDS, tag="main", features=FS, cfg_over=
 
 def block(name):
     if name == "main":
-        return jobs_for(["P1", "P2", "P3", "P4"], list(METHODS))
+        return jobs_for(["P2", "P3", "P4"], list(METHODS))
     if name == "p2r":
         return jobs_for(["P2R"], list(METHODS), seeds=[0], tag="p2r")
     if name == "p5":

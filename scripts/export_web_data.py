@@ -37,7 +37,7 @@ def main():
     keys = ["accuracy", "macro_f1", "balanced_accuracy", "normal_fpr", "recall_rubbing", "recall_misalignment", "bwt", "forgetting"]
     D["leaderboard"] = {p: [{"method": r.method, **{k: r3(getattr(r, f"{k}_mean")) for k in keys},
                              "f1_std": r3(r.macro_f1_std)} for r in agg[agg.protocol == p].itertuples()]
-                        for p in ["P1", "P2", "P3", "P4"]}
+                        for p in ["P2", "P3", "P4"]}
     # R matrices
     D["rmatrix"] = {}
     for m in ["Finetune", "ER", "iCaRL", "Replay-LGBM", "SLDA", "GDumb"]:

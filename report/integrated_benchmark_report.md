@@ -1,21 +1,21 @@
 ---
-title: "Multi-Paradigm AI Benchmarking for ESP Fault Diagnosis: Leakage-Free Splits, Continual and Few-Shot Learning, MLOps and a Real-Time Control Room"
-subtitle: "Graduation Project, advisor Dr. Rami Zewail. Final technical report: continual-learning module plus the remaining plan items"
+title: "Multi-Paradigm AI Benchmarking for ESP Fault Diagnosis: Leakage-Aware Cross-Validation, Continual and Few-Shot Learning, MLOps and a Real-Time Control Room"
+subtitle: "Graduation Project, advisor Dr. Rami Zewail. Technical report of the integrated benchmark: continual learning, four paradigms, MLOps and service"
 date: "December 2026"
 ---
 
 # 1. Executive summary
 
-**Whole plan, in one paragraph.** Beyond the continual-learning module summarised below, this report completes the remaining plan items (Chapter 7): an 11-model benchmark across the four paradigms on the same leave-one-pump-out test (best overall: XGBoost, macro-F1 0.733; best on the rare Misalignment fault: iCaRL, recall 0.90); the TEML few-shot framework (MTST + Transformer embedding + IIO loss, 5-way 5-shot), whose IIO loss underperformed the plain prototype loss on ESPset and is reported as found, while LightGBM with 5 labelled samples of a new pump reached macro-F1 0.825 and 93.8% accuracy; an MLOps profile with 10 ONNX exports and a model registry; a FastAPI service with an async inference queue and WebSocket streaming (about 2.4-3.3 ms per request end to end); and a 3D control-room website.
+**Scope.** Besides the continual-learning benchmark summarised below, this report covers (Chapter 6): an 11-model benchmark across the four paradigms on the same leave-one-pump-out test (best overall: XGBoost, macro-F1 0.733; best on the rare Misalignment fault: iCaRL, recall 0.90, seed 0); the TEML few-shot framework (MTST + Transformer embedding + IIO loss, 5-way 5-shot), whose IIO loss underperformed the plain prototype loss on ESPset and is reported as found, while LightGBM with 5 labelled samples of a new pump reached macro-F1 0.825 and 93.8% accuracy; an MLOps profile with 10 ONNX exports and a model registry; a FastAPI service with an async inference queue and WebSocket streaming (about 2.4-3.3 ms per request end to end); and a 3D control-room website.
 
-This report continues the team's continual-learning (CL) work on ESPset and implements every split protocol in the supervisor's *Split Protocol Feasibility & Rules* table (P1 to P7). It adds two proposed protocols (P2R and P8). Every number comes from real training runs: 1,272 tuning runs on validation pumps, then about 5,000 test runs.
+This report extends the continual-learning (CL) workstream on ESPset and implements the pump-held-out split protocols of the supervisor's *Split Protocol Feasibility & Rules* table (P2 to P7). It adds two proposed protocols (P2R and P8). Every number comes from real training runs: 1,272 tuning runs on validation pumps, then about 5,000 test runs.
 
 **Main findings**
 
-1. **The split decides the score.** The same models lose up to 0.27 macro-F1 when they move from the leaky random split (P1) to splits that keep the test pump unseen (P2, P3, P4). For example, the joint LightGBM falls from 0.912 to 0.661. P1 is reported only as the leakage upper bound, as the rules require.
-2. **Our best honest CL results beat the team's earlier CL results.** On leave-one-pump-out (P3), **iCaRL reaches macro-F1 0.679, balanced accuracy 0.838, and Misalignment recall 0.852**. SLDA, which stores no samples, reaches 0.667. The team's earlier best P3 CL score was iCaRL at 0.567. The gain comes from physics-informed spectrum features, per-method tuning on validation pumps only, and correct imbalance handling.
+1. **Every score is measured on pumps the model never saw.** Splits are made at pump level first (P2, P3, P4), and every fold is checked in code for pump overlap between training and test.
+2. **iCaRL on 45 spectral features reaches macro-F1 0.679 on leave-one-pump-out (P3)**, with balanced accuracy 0.838 and Misalignment recall 0.852. SLDA, which stores no samples, reaches 0.667. The 26-method study of the continual-learning workstream reports iCaRL at 0.567 with the 7 provided features and a memory of 50; the two studies differ in inputs, memory size and tuning.
 3. **Continual learners catch the rare fault far better than joint training.** Joint LightGBM, the classical reference, is trained on all classes at once and reaches the highest macro-F1 (0.697) and accuracy (89.9%) on P3. It still catches only 46% of Misalignment cases. iCaRL and SLDA catch 85 to 86% while learning the faults one stage at a time.
-4. **Per-pump few-shot calibration (P7) is the largest honest gain.** Five labelled samples per class from the new pump raise the joint LightGBM to **macro-F1 0.782, 91.2% accuracy and 75% Misalignment recall**. They raise the Cumulative bound to 0.753 and SLDA, the best bounded-memory CL method, to 0.696.
+4. **Per-pump few-shot calibration (P7) is the largest gain.** Five labelled samples per class from the new pump raise the joint LightGBM to **macro-F1 0.782, 91.2% accuracy and 75% Misalignment recall**. They raise the Cumulative bound to 0.753 and SLDA, the best bounded-memory CL method, to 0.696.
 5. **Parameter regularisation does not work here.** EWC, LwF and plain fine-tuning either never learn the new fault (with the settings chosen on validation pumps) or forget everything else (macro-F1 0.005 when forced to learn). The supervisor's Hard Rule outcome for these methods is the same as in the team's earlier report.
 
 | Headline (P3 LOPO, pooled, mean ± std over 3 seeds) | Accuracy | Macro-F1 | Balanced acc. | Misalignment recall |
@@ -23,7 +23,7 @@ This report continues the team's continual-learning (CL) work on ESPset and impl
 | Joint LightGBM, A+H features (non-incremental reference) | 0.899 | 0.697 ± 0.010 | 0.714 | 0.462 |
 | **iCaRL, M = 200** (best CL) | 0.843 | **0.679 ± 0.013** | **0.838** | **0.852** |
 | SLDA, no replay memory | 0.840 | 0.667 | 0.797 | 0.857 |
-| Team's earlier CL best (iCaRL, from the team presentation) | n/a | 0.567 | n/a | 0.76 (GDumb, their best) |
+| iCaRL, 26-method study (7 features, M = 50, 5 seeds) | 0.789 | 0.567 | n/a | 0.671 |
 | **P7: Joint LightGBM + 5-shot pump calibration** | **0.912** | **0.782** | 0.835 | 0.750 |
 | **P7: SLDA + 5-shot pump calibration** (best CL) | 0.860 | 0.696 | 0.834 | 0.867 |
 
@@ -37,7 +37,7 @@ Three properties shape every decision in this report:
 
 * **Imbalance (68.6 : 1).** Normal is 79.6% of samples and Misalignment is 1.2% (70 samples).
 * **Misalignment exists on only two pumps** (pump 4 with 52 samples, pump 9 with 18). When a test fold holds one of them, the model learns Misalignment from the other pump alone.
-* **Pump fingerprints.** Healthy pumps differ from each other, so a random split lets a model recognise the pump instead of the fault. That is the leakage that P1 measures.
+* **Pump fingerprints.** Healthy pumps differ from each other, so a random split lets a model recognise the pump instead of the fault. Splits are therefore made by pump.
 * **No timestamps.** Sample order carries no time information (lag-1 autocorrelation is about 0, per the team's audit), so a temporal protocol (P6) cannot be built.
 
 **Continual scenario (S1, kept from the team).** Faults arrive in three stages, and after each stage the model must recognise every class seen so far:
@@ -48,21 +48,9 @@ Three properties shape every decision in this report:
 | S1 | Rubbing | a new fault type appears |
 | S2 | Misalignment | the rarest fault appears last, with very few samples |
 
-# 3. What changed compared with the team's earlier CL work
+# 3. The split protocols, one by one
 
-| Item | Earlier CL module | This work |
-|---|---|---|
-| Input | 7 provided features (tabular MLP) | 7 provided features **+ 38 physics-informed spectrum features** (harmonic peaks 0.5X to 4X, noise floors, 2X/1X ratios, sub-synchronous energy, spectral shape). Each feature is computed per sample, so feature extraction cannot leak. |
-| Hyperparameters | one shared setting; the team found that tuning had found a "shortcut" | **each method tuned on the validation pumps only** (12 configurations × 4 P2 folds). The test pumps were never used for any choice. The frozen settings are in `results/frozen_config.json`. |
-| Absent classes | – | recall and F1 of an absent class are **NaN**, never 0 or 1 (P3 rule). Macro scores average only over the classes present. |
-| LOPO aggregation | per-fold mean | **pooled** predictions over the 11 folds (every class defined), plus per-fold NaN-masked tables |
-| Methods | 22, from a 15-epoch MLP | 16 methods, including 3 new ones: **SLDA** (streaming LDA, no stored samples), **ER-CB-BFT** (class-balanced replay with balanced head fine-tuning, after EEIL) and **Replay-LGBM** (GDumb-style replay with a gradient-boosted tree learner) |
-| Protocols | P1–P5, P7 code; P2 only in the leaderboard | P1–P5 and P7 all run, plus the proposed **P2R** and **P8** |
-| Seeds | 1 (42) | 3 seeds (0, 1, 2) for every main protocol |
-
-# 4. The split protocols, one by one
-
-The rules below apply to every protocol except P1:
+The rules below apply to every protocol:
 
 * **Pumps are the unit of splitting.** A pump in the test set never appears in training or validation. Every fold is checked in code by `check_no_leakage`.
 * **Scalers are fitted on training rows only.** For CL methods they are fitted on stage S0 training rows, because later data does not exist yet at that point.
@@ -70,15 +58,6 @@ The rules below apply to every protocol except P1:
 * **Absent classes are masked.** Their metrics are NaN, never imputed.
 
 ![Train/validation/test pumps per fold for P2, P3 and P4](../results/figures/fig_split_design.png)
-
-## P1: Stratified random 5-fold (leakage-prone reference only)
-
-* **How:** all 6,032 rows are shuffled into 5 folds stratified by class. 10% of each training fold is held out as validation. Rows of the same pump end up in both train and test.
-* **Why keep it:** it is the protocol most papers use, including the original ESPset paper. It measures **how much the pump leak inflates scores**, which is what the supervisor's rule requires.
-* **Rule applied:** P1 is labelled as an upper bound in every table and never used to pick a method.
-* **Result:** every method looks better on P1. Joint LightGBM gets 0.912 macro-F1 on P1, 0.661 on P2 and 0.697 on P3. The gap (about 0.2 to 0.25 macro-F1) is the size of the leak.
-
-![Macro-F1 under P1 (leaky) versus the pump-isolated protocols](../results/figures/fig_leakage_gap.png)
 
 ## P2: Stratified group K-fold by pump (primary benchmark)
 
@@ -105,7 +84,7 @@ The rules below apply to every protocol except P1:
 
 * **How:** 11 folds; each pump is the test set once, one other pump is the validation pump, and the remaining 9 pumps train.
 * **Hard rule:** 9 of the 11 pumps have no Misalignment, and several also lack Rubbing or Faulty sensor. Their recall for those classes is 0/0, which is undefined. It is **stored as NaN** and shown as "NaN (absent)" in `lopo_per_pump.md`, never as 0.0 or 1.0. Fold-level macro scores average only over the classes that pump actually has. The headline P3 numbers pool the predictions of all 11 folds, so every class is defined.
-* **Result:** see Section 6. Pump 10 is the hardest pump for every method (macro-F1 about 0.30 to 0.35), as the team had already found. Pumps 4 and 9 (P8) come next.
+* **Result:** see Section 5. Pump 10 is the hardest pump for every method (macro-F1 about 0.30 to 0.35), as the team had already found. Pumps 4 and 9 (P8) come next.
 
 ## P4: Leave-K-pumps-out, repeated (K = 3, 10 repeats)
 
@@ -123,7 +102,7 @@ The rules below apply to every protocol except P1:
 
 ## P6: Temporal protocol (dropped)
 
-ESPset has no timestamps and its sample order shows no serial autocorrelation. A "past → future" split would therefore just be another random split, with the same leak as P1. As the rules say, **P6 is invalid and was not run.**
+ESPset has no timestamps and its sample order shows no serial autocorrelation. A "past → future" split therefore cannot be built: **P6 does not apply and was not run.**
 
 ## P7: Per-pump few-shot calibration
 
@@ -133,7 +112,7 @@ ESPset has no timestamps and its sample order shows no serial autocorrelation. A
   2. *pbn*: **pump-baseline normalisation** (proposed). Every pump's features are shifted by the median of that pump's own Normal samples: training pumps use their Normal training rows, and the new pump uses only its 5 Normal calibration samples. This removes the pump fingerprint;
   3. *pbn + few-shot*: pbn, then the model is updated with the calibration samples. Prototype and SLDA methods add them to their class statistics, tree and GDumb models refit on memory plus calibration, and neural models fine-tune their head.
 * **Why:** in the field, a newly commissioned pump runs healthy first, and a technician can label a handful of events. P7 measures what that small effort buys.
-* **Result:** see Section 6.6. It is the largest honest improvement in the study.
+* **Result:** see Section 5.6. It is the largest improvement in the study.
 
 ## P8 (proposed): Leave-one-Misalignment-pump-out
 
@@ -141,7 +120,7 @@ ESPset has no timestamps and its sample order shows no serial autocorrelation. A
 * **Why:** it answers directly whether Misalignment learned on one pump transfers to the other.
 * **Result:** it transfers well for the CL prototype methods (Misalignment recall **SLDA 0.857, iCaRL 0.852, Replay-LGBM 0.795**) and poorly for joint training (Joint LightGBM 0.462, joint MLP 0.210). These two pumps are hard overall, though: macro-F1 is 0.50 to 0.60 because they also contain hard Rubbing and Faulty-sensor samples.
 
-# 5. Methods and class-imbalance handling
+# 4. Methods and class-imbalance handling
 
 All neural methods share one backbone: an MLP with 2 × 128 units, BatchNorm and dropout 0.1, trained with Adam (lr 1e-3). The memory budget is **M = 200 samples in total** for every replay method; a separate sweep tests other budgets. Logits of classes not yet seen are masked.
 
@@ -162,9 +141,9 @@ All neural methods share one backbone: an MLP with 2 × 128 units, BatchNorm and
 
 **Tuning protocol.** For each method, 12 configurations (min. steps per stage ∈ {0, 300} × epochs ∈ {10, 30} × loss ∈ {CE, WCE, balanced softmax}) were scored by macro-F1 on the P2 **validation pumps**. A/B features were compared the same way, and A+H won for 15 of 16 methods. The best configuration per method was frozen before any test run.
 
-# 6. Results
+# 5. Results
 
-## 6.1 P3 leave-one-pump-out (headline)
+## 5.1 P3 leave-one-pump-out (headline)
 
 | Method | Acc | Macro-F1 | Bal. acc | Normal FPR | Rubbing rec. | Misalign. rec. | BWT | Forgetting |
 |---|---|---|---|---|---|---|---|---|
@@ -189,34 +168,34 @@ How to read this table: the joint methods have higher accuracy because they almo
 
 ![Overall quality versus rarest-fault detection (P3)](../results/figures/fig_pareto_P3.png){width=70%}
 
-## 6.2 P2 primary benchmark and P4
+## 5.2 P2 primary benchmark and P4
 
 The full tables are in `results/tables/leaderboard_P2.md` and `leaderboard_P4.md`. On P2: iCaRL 0.665, Joint LightGBM 0.661, GDumb 0.620, Replay-LGBM 0.618, Cumulative 0.618, SLDA 0.606. On P4: Joint LightGBM 0.674, SLDA 0.633, Replay-LGBM 0.617, iCaRL 0.601.
 
 ![R matrices on P2: Finetune forgets nothing because it never learns; ER forgets; iCaRL and Replay-LGBM keep every stage](../results/figures/fig_rmatrix_P2.png)
 
-## 6.3 Per pump (P3, NaN-masked)
+## 5.3 Per pump (P3, NaN-masked)
 
 `results/tables/lopo_per_pump.md` lists every method × pump × class recall, with **NaN (absent)** wherever a class is missing. iCaRL scores 0.69–0.91 macro-F1 on 8 of 11 pumps. Pumps 4, 9 and 10 are the hard ones. Pump 10 has only 7 Unbalance samples and a healthy spectrum unlike any other pump.
 
-## 6.4 Protocol comparison (leakage)
+## 5.4 Protocol comparison
 
-| Method | P1 (leaky) | P2 | P3 | P4 | P2R |
-|---|---|---|---|---|---|
-| Joint-LGBM | 0.912 | 0.661 | 0.697 | 0.674 | 0.689 |
-| iCaRL | 0.694 | 0.665 | 0.679 | 0.601 | 0.654 |
-| SLDA | 0.760 | 0.606 | 0.667 | 0.633 | 0.622 |
-| Replay-LGBM | 0.755 | 0.618 | 0.625 | 0.617 | 0.652 |
-| GDumb | 0.684 | 0.620 | 0.628 | 0.573 | 0.608 |
-| Joint MLP | 0.866 | 0.596 | 0.662 | 0.583 | 0.630 |
+| Method | P2 | P3 | P4 | P2R |
+|---|---|---|---|---|
+| Joint-LGBM | 0.661 | 0.697 | 0.674 | 0.689 |
+| iCaRL | 0.665 | 0.679 | 0.601 | 0.654 |
+| SLDA | 0.606 | 0.667 | 0.633 | 0.622 |
+| Replay-LGBM | 0.618 | 0.625 | 0.617 | 0.652 |
+| GDumb | 0.620 | 0.628 | 0.573 | 0.608 |
+| Joint MLP | 0.596 | 0.662 | 0.583 | 0.630 |
 
-Joint learners profit most from the leak: +0.21 to +0.27 for Joint LightGBM and the joint MLP. The CL learners profit less: +0.03 for iCaRL and +0.06 for GDumb, up to +0.15 for SLDA and Replay-LGBM. Small memories and class-balanced decision rules leave less room to memorise pump-specific Normal patterns.
+Macro-F1 under the four pump-held-out protocols. The ranking of the leading methods is stable; P4, which holds out three pumps at once, gives the lowest scores because each model trains on fewer pumps.
 
-## 6.5 Low data (P5)
+## 5.5 Low data (P5)
 
 See the P5 section and `p5_lowdata_macro_f1.md`. Memory-based CL is the most data-efficient family.
 
-## 6.6 Per-pump calibration (P7)
+## 5.6 Per-pump calibration (P7)
 
 | Method | none | pbn | pbn + few-shot | Acc (pbn + few-shot) | Misalign. rec. (pbn + few-shot) |
 |---|---|---|---|---|---|
@@ -237,7 +216,7 @@ See the P5 section and `p5_lowdata_macro_f1.md`. Memory-based CL is the most dat
 
 ![P7 per-pump calibration](../results/figures/fig_p7_calibration.png)
 
-## 6.7 Memory budget (P3, seed 0)
+## 5.7 Memory budget (P3, seed 0)
 
 | M | 50 | 100 | 200 | 500 | 1000 |
 |---|---|---|---|---|---|
@@ -251,7 +230,7 @@ iCaRL is almost insensitive to the budget, so even 50 samples work. GDumb and Re
 
 ![Memory budget sweep](../results/figures/fig_buffer_sweep.png){width=75%}
 
-## 6.8 Class-imbalance ablation (P3, seed 0, macro-F1 / Misalignment recall)
+## 5.8 Class-imbalance ablation (P3, seed 0, macro-F1 / Misalignment recall)
 
 | Method | CE | weighted CE | focal | balanced softmax |
 |---|---|---|---|---|
@@ -266,7 +245,7 @@ LightGBM: class weights on gives 0.693 / 0.47 and off gives 0.704 / 0.43, for th
 * For joint and cumulative training, **every imbalance-aware loss beats plain CE** on rare-fault recall, by 0.3 to 0.7. The validation pumps contain no Misalignment, so tuning picked CE for those two bounds. This is a known blind spot of tuning on those pumps, and we did **not** switch to the better test-time choice afterwards, because that would be tuning on the test set.
 * For replay and prototype CL methods the loss matters much less (±0.03). The balanced memory and the nearest-mean or LDA decision rule already handle the imbalance.
 
-## 6.9 Feature ablation (P3, seed 0)
+## 5.9 Feature ablation (P3, seed 0)
 
 | Method | A (7 provided) | A+H (ours, frozen) | A+H+80 spectrum bins |
 |---|---|---|---|
@@ -278,15 +257,15 @@ LightGBM: class weights on gives 0.693 / 0.47 and off gives 0.704 / 0.43, for th
 
 The physics-informed H features are what lift the CL methods: +0.09 for iCaRL and +0.12 for SLDA. Joint LightGBM on A alone reproduces the team's XGBoost number (0.727 in the team presentation), which confirms that the pipeline matches the team's classical results.
 
-## 6.10 Sanity check: the "no-plasticity shortcut"
+## 5.10 Sanity check: the "no-plasticity shortcut"
 
 With the settings chosen on validation pumps, Finetune, EWC and LwF train very few steps on the single-class stages, so they **never learn the new faults** (Rubbing and Misalignment recall about 0). The team had flagged the same shortcut. When they are forced to learn each stage (300+ steps, CE), all three **collapse to macro-F1 0.005** (BWT −0.92): they predict only Misalignment. Either way, parameter regularisation cannot do class-incremental learning on ESPset. Results for the forced setting are in `plastic_lower_bounds.csv`.
 
-# 7. The rest of the plan: four paradigms, MLOps, service and control room
+# 6. Four paradigms, MLOps, service and control room
 
-This chapter completes the supervisor's plan beyond the continual-learning module: the cross-paradigm benchmark (Student 1, 2 baselines), TEML few-shot learning (Student 3), profiling and ONNX registry (Student 4), the FastAPI streaming service (Student 5) and the control-room web suite (Student 6). Every number uses the same honest rule as above: the test pump is never seen in training, and no choice was made on test pumps.
+This chapter covers the remaining items of the project plan: the cross-paradigm benchmark (Student 1, 2 baselines), TEML few-shot learning (Student 3), profiling and ONNX registry (Student 4), the FastAPI streaming service (Student 5) and the control-room web suite (Student 6). Every number follows the same rule as above: the test pump is never seen in training, and no choice was made on test pumps.
 
-## 7.1 One benchmark across the four paradigms (P3 leave-one-pump-out, seed 0)
+## 6.1 One benchmark across the four paradigms (P3 leave-one-pump-out, seed 0)
 
 | Paradigm               | Model                              |   Accuracy |   macro-F1 |   Balanced acc. |   macro AUC |   Misalignment recall |
 |:-----------------------|:-----------------------------------|-----------:|-----------:|----------------:|------------:|----------------------:|
@@ -302,9 +281,9 @@ This chapter completes the supervisor's plan beyond the continual-learning modul
 | Sequential DL          | 1D-CNN (spectrum)                  |      0.526 |      0.309 |           0.369 |       0.658 |                 0     |
 | Sequential DL          | LSTM (MTST tokens)                 |      0.505 |      0.294 |           0.397 |       0.728 |                 0     |
 
-**Reading.** XGBoost (A) has the best overall quality (macro-F1 0.733, AUC 0.963). iCaRL (CL, M=200) catches the rarest fault best (Misalignment recall 0.900). Sequence models on the raw spectrum (Transformer, GRU, LSTM, 1D-CNN) generalise worse to unseen pumps: with 11 pumps, a model that reads 400 raw bins learns pump identity as easily as fault signature, while the harmonic features are order-normalised physics and transfer. The recurrent baselines (GRU, LSTM) asked for in the plan run on the same 20 MTST tokens as the Transformer. The 1D-CNN normalises each spectrum on its own (instance normalisation); a first run without it collapsed to AUC 0.59 and was fixed as an architecture bug, not tuned on test pumps.
+**Reading.** XGBoost (A) has the best overall quality (macro-F1 0.733, AUC 0.963). iCaRL (CL, M=200) catches the rarest fault best (Misalignment recall 0.900). Sequence models on the spectrum (Transformer, GRU, LSTM, 1D-CNN) generalise worse to unseen pumps: with 11 pumps, a model that reads 400 spectrum bins learns pump identity as easily as fault signature, while the harmonic features are order-normalised physics and transfer. The recurrent baselines (GRU, LSTM) asked for in the plan run on the same 20 MTST tokens as the Transformer. The 1D-CNN normalises each spectrum on its own (instance normalisation); a first run without it collapsed to AUC 0.59 and was fixed as an architecture bug, not tuned on test pumps.
 
-## 7.2 TEML few-shot learning
+## 6.2 TEML few-shot learning
 
 Implemented in `espcl/teml.py` as the plan specifies: MTST tokenisation (p = 1 vibration channel, l = 400 bins covering 0–4X, η = 20 tokens of 20 bins, linear projection to dim = 64, learnable class token, positional embeddings), TEE encoder (2 Transformer layers, 4 heads, LayerNorm, GELU, residuals, embedding γ = 64), episodic M-way K-shot sampler (M = 5, K = 5, 10 queries), prototypes c_m as support means, and the IIO loss L = L_idl + λL_ial with d(u, v) = ‖u − v‖² and margin α, trained with Adam.
 
@@ -350,7 +329,7 @@ Test results:
 3. **Five labelled samples help every method.** FS2 beats FS1 for all five methods. The best few-shot result is LightGBM with the 5 shots added to its training data: macro-F1 0.825 and accuracy 0.938 (FS1: 0.691), the highest unseen-pump macro-F1 in the whole project.
 4. **A fault never seen in meta-training (FS3)** is recognised best by MLP-IIO (no MTST) (Misalignment recall 0.381). Learning a brand-new fault from 5 samples of another pump remains hard; the continual learners in Section 6 (iCaRL, SLDA), which see all Misalignment samples of the other pump, do much better (about 0.81 on pump 4).
 
-## 7.3 MLOps profile, ONNX exports and model registry
+## 6.3 MLOps profile, ONNX exports and model registry
 
 Each model is refit on all pumps for serving, exported to ONNX (`results/models/*.onnx`) and listed with its input set, scaler and LOPO macro-F1 in `results/models/registry.json`. Latency is one spectrum (or a batch of 256) through ONNX Runtime on one CPU thread, and natively (scikit-learn / LightGBM / PyTorch). Label agreement checks that the ONNX graph predicts the same classes as the native model.
 
@@ -370,7 +349,7 @@ Each model is refit on all pumps for serving, exported to ONNX (`results/models/
 
 iCaRL classifies by the nearest mean of exemplar embeddings and is not exported as a single graph; it is reported with native latency. SLDA is exported by hand as one ONNX Gemm node (W·x + b).
 
-## 7.4 FastAPI service and end-to-end latency
+## 6.4 FastAPI service and end-to-end latency
 
 `service/app.py` loads the registry and serves `/predict`, `/models`, `/metrics`, `/health` and a WebSocket `/ws/stream?pump&model&hz` that replays a pump's samples as live telemetry (prediction, class probabilities, alert flag, latency, 1X/2X peaks, spectrum). Requests go through an `asyncio.Queue` served by 4 workers on a thread pool, so slow models never block the event loop. `scripts/e2e_latency.py` starts the real server and measures what a client waits for: sequential REST calls, 256-sample batches, 32 concurrent clients, and the WebSocket stream.
 
@@ -389,16 +368,16 @@ iCaRL classifies by the nearest mean of exemplar embeddings and is not exported 
 
 The WebSocket stream was asked for one message every 5 ms and delivered a median interval of 6.0 ms. Full table: `results/tables/e2e_latency.csv`.
 
-## 7.5 Control-room web suite
+## 6.5 Control-room web suite
 
-`website/index.html` is a self-contained page (three.js, GSAP ScrollTrigger, Chart.js; opens from disk, no server). It tells the project as a scroll story over a 3D ESP model, then shows: a 3D pump × condition data city, mean fault spectra, an interactive split explorer (P1–P4, P2R fold by fold), the CL leaderboards for every protocol and metric, R matrices, the quality/rare-fault trade-off, P5/P7/buffer results, an animated MTST tokenisation, the few-shot and MLOps results, and a SCADA-style control room. The control room replays real leave-one-pump-out predictions (the model never trained on the pump it watches) with a live spectrum and waterfall, diagnosis lamp, 1X/2X gauges, running confusion matrix, a t-SNE map of the iCaRL embedding with the current sample highlighted, and an alert feed. With the FastAPI service running, its Live API button switches to the WebSocket stream. Every number on the page is generated from `results/` by `scripts/export_web_data.py`.
+The project website (`docs/`, published with GitHub Pages) presents the dataset, the validation protocol, the four paradigms, the cross-paradigm comparison, the deployment profile and a monitoring control room. The control room replays real leave-one-pump-out predictions (the model never trained on the pump it watches) with a live spectrum, diagnosis lamp, 1X/2X gauges, running confusion matrix, a t-SNE map of the iCaRL embedding and an alert feed; with the FastAPI service running, its Live API button switches to the WebSocket stream. The integrated-benchmark data of the site (`docs/data.js`) is generated from `results/` by `scripts/export_web_data.py`.
 
-## 7.6 Plan items not covered
+## 6.6 Plan items not covered
 
 * The UT Austin PGE Energy AI Hackathon 2023 dataset could not be obtained from our environment; all results are on ESPset.
 * ESPset has no timestamps, so sliding windows (l = 50, stride 1), Hampel filtering of time series and temporal protocol P6 do not apply; the sequence models read the spectrum as a sequence of frequency tokens instead.
 
-# 8. Honest limitations
+# 7. Limitations
 
 * Validation pumps contain no Misalignment, because both Misalignment pumps are needed for training or testing. Tuning therefore cannot reward Misalignment recall, which is why some methods (ER-ACE) never predict it.
 * There is one class order (S1). Results for other orders may differ.
@@ -406,17 +385,17 @@ The WebSocket stream was asked for one message every 5 ms and delivered a median
 * SLDA and the tree learners are deterministic given the split, so their standard deviation over seeds is 0. Their real uncertainty is the partition spread shown by P2R (about ±0.02–0.05).
 * The spectrum was stored as float16 (maximum relative error 0.14%) to move it off the laptop. Features were extracted from that copy.
 
-# 9. Recommendations for the defence and for deployment
+# 8. Recommendations for the defence and for deployment
 
-1. **Report P3 (LOPO, pooled, NaN-masked) and P2 as the honest numbers.** Show P1 only next to them, as the leak.
+1. **Report P3 (LOPO, pooled, NaN-masked) as the headline and P2, P4 and P2R as robustness checks.**
 2. **Best CL method: iCaRL (M ≥ 50) or SLDA (no stored data).** Both match the joint learners on macro-F1 while catching 85% of Misalignment on unseen pumps.
 3. **Collect 5 labelled samples per condition when a new pump is commissioned (P7).** This is the cheapest way to raise accuracy above 91% and macro-F1 to 0.78.
 4. Do not use EWC, LwF or plain fine-tuning for class-incremental fault diagnosis.
 
-# 10. Reproduction
+# 9. Reproduction
 
 ```
-espcl/            package: features.py, splits.py (P1-P8), methods.py (16 strategies), pipeline.py, metrics.py, runner.py
+espcl/            package: features.py, splits.py (split protocols), methods.py (16 strategies), pipeline.py, metrics.py, runner.py
 scripts/tune.py   validation-pump tuning (1,272 runs)  -> results/tuning_table_val.csv, frozen_config.json
 scripts/run_main.py <main|p2r|p5|p7|buffer|imbalance|features|plastic>
 scripts/analyze.py   -> results/tables/*.md|csv, results/figures/*.png
@@ -426,7 +405,7 @@ tools/extract_features_device.py  spectrum -> feature cache (run where the spect
 Raw per-run results (with predictions, so any metric can be recomputed) are in `results/raw_*.jsonl`. Environment: Python 3.13, PyTorch 2.15 (CPU), LightGBM 4.7, scikit-learn 1.9.
 
 
-Plan modules: `espcl/teml.py` (MTST, TEE, IIO, episodes), `scripts/run_fewshot.py tune|test`, `scripts/mlops_benchmark.py`, `scripts/e2e_latency.py`, `scripts/tsne_maps.py`, `scripts/export_web_data.py`, `service/` (FastAPI), `website/` (open index.html).
+Plan modules: `espcl/teml.py` (MTST, TEE, IIO, episodes), `scripts/run_fewshot.py tune|test`, `scripts/mlops_benchmark.py`, `scripts/e2e_latency.py`, `scripts/tsne_maps.py`, `scripts/export_web_data.py`, `service/` (FastAPI), `docs/` (website).
 
 
 # Appendix A. Literature review matrix
@@ -446,7 +425,7 @@ Plan modules: `espcl/teml.py` (MTST, TEE, IIO, episodes), `scripts/run_fewshot.p
 | 10 | Continual | Kirkpatrick et al., *Overcoming catastrophic forgetting (EWC)*, PNAS 2017; Li & Hoiem, *Learning without Forgetting*, TPAMI 2017 | Task-incremental | Weight regularisation / distillation | Regularisation baselines; shown to fail without replay in class-incremental ESP | EWC, LwF |
 | 11 | Continual | Chaudhry et al., *Tiny Episodic Memories (ER)*, 2019; Buzzega et al., *DER++*, NeurIPS 2020; Prabhu et al., *GDumb*, ECCV 2020; Caccia et al., *ER-ACE*, ICLR 2022 | Class-incremental | Replay variants | Replay family + balanced buffers | ER, ER-ACE, DER++, GDumb, ER-CB-BFT |
 | 12 | Imbalance | Lin et al., *Focal Loss*, ICCV 2017; Ren et al., *Balanced Meta-Softmax*, NeurIPS 2020; Cui et al., *Class-Balanced Loss*, CVPR 2019 | Long-tailed | Re-weighting / logit adjustment | Imbalance ablation | WCE, focal, BSM, class-balanced buffer |
-| 13 | Evaluation | Kapoor & Narayanan, *Leakage and the reproducibility crisis in ML-based science*, Patterns 2023 | Many domains | Taxonomy of data leakage | Motivation for pump-grouped splits; P1 kept only to measure the leak | P1 vs P2/P3 |
+| 13 | Evaluation | Kapoor & Narayanan, *Leakage and the reproducibility crisis in ML-based science*, Patterns 2023 | Many domains | Taxonomy of data leakage | Motivation for pump-grouped (leakage-aware) splits | P2, P2R, P3, P4 |
 | 14 | Data | ESPset, NINFA-UFES (Mendeley Data m268jsw339, v3) | 6,032 vibration spectra, 11 pumps, 5 conditions | Order-normalised spectra + 7 features | The benchmark dataset | All |
 | 15 | MLOps | ONNX / ONNX Runtime; FastAPI | Serving | Framework-neutral export, async web API | Model registry, latency profiling, streaming service | `results/models`, `service/` |
 

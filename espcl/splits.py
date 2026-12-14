@@ -1,10 +1,9 @@
-"""Split protocols P1-P7 (+ proposed P2R, P8) for ESPset.
+"""Pump-held-out split protocols P2-P7 (+ proposed P2R, P8) for ESPset.
 
 Every fold is a dict with integer index arrays: train, val, test (and optional calib for P7),
-plus the pump lists. Pumps are the grouping unit: in every protocol except P1, a pump that
+plus the pump lists. Pumps are the grouping unit: in every protocol, a pump that
 appears in test never appears in train or val.
 
-P1  Stratified random 5-fold              leakage-prone upper-bound reference only
 P2  Stratified group K-fold by pump       PRIMARY benchmark, 4 fixed pump groups (team design),
                                           pumps 4 and 9 (the only Misalignment pumps) in separate
                                           test folds so two folds contain Misalignment
@@ -53,24 +52,6 @@ def choose_val_pump(train_val_pumps, y, esp, seed):
     ncls = np.array([len(np.unique(y[esp == p])) for p in cands])
     best = [p for p, n in zip(cands, ncls) if n == ncls.max()]
     return [best[rng.randint(len(best))]]
-
-
-# ---------------------------------------------------------------- P1
-def p1(y, esp, seed=0, k=5):
-    skf = StratifiedKFold(k, shuffle=True, random_state=seed)
-    folds = []
-    for i, (tr, te) in enumerate(skf.split(np.zeros(len(y)), y)):
-        # inner stratified 10% validation from training rows (also leaky, by design)
-        rng = np.random.RandomState(seed + i)
-        val = []
-        for c in np.unique(y[tr]):
-            ci = tr[y[tr] == c]
-            val.extend(rng.choice(ci, max(1, len(ci) // 10), replace=False))
-        val = np.array(sorted(val))
-        tr = np.setdiff1d(tr, val)
-        folds.append({"protocol": "P1", "fold": i, "train": tr, "val": val, "test": te,
-                      "train_pumps": "mixed", "val_pumps": "mixed", "test_pumps": "mixed"})
-    return folds
 
 
 # ---------------------------------------------------------------- P2
@@ -200,7 +181,6 @@ def p7(y, esp, shots=5, seed=0):
 
 def all_protocols(y, esp, seed=0):
     return {
-        "P1": p1(y, esp, seed),
         "P2": p2(y, esp, seed),
         "P2R": p2r(y, esp, seed=seed),
         "P3": p3(y, esp, seed),
@@ -214,8 +194,6 @@ def all_protocols(y, esp, seed=0):
 
 
 def check_no_leakage(fold, esp):
-    if fold["protocol"] == "P1":
-        return True
     tr = set(esp[fold["train"]]) | set(esp[fold["val"]])
     te = set(esp[fold["test"]])
     assert not (tr & te), f"pump leakage in {fold['protocol']} fold {fold['fold']}: {tr & te}"
