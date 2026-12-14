@@ -11,6 +11,11 @@ abstract: >-
 authors:
   - name: "ESP Fault Diagnosis Graduation Project Team"
 version: 1.0.0
+doi: "10.5281/zenodo.25173603"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25173603"
+    description: "Zenodo archive of release v1.0.0"
 date-released: "2026-12-14"
 license: MIT
 repository-code: "https://github.com/wesam1102003/esp-fault-diagnosis"

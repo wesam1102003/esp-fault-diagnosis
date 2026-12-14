@@ -17,6 +17,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&logoColor=white)](requirements.txt)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-1.32-005CED?logo=onnx&logoColor=white)](service/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25173603.svg)](https://doi.org/10.5281/zenodo.25173603)
 [![Cite](https://img.shields.io/badge/cite-CITATION.cff-blue)](CITATION.cff)
 
 *Graduation project, Department of Computer Engineering, 2026–2027 · Supervisor: Dr. Rami Zewail*
@@ -239,7 +240,7 @@ Raw per-run logs (about 70 MB, with every prediction) are kept out of git and ar
 
 ## Citation
 
-Citation metadata are in [`CITATION.cff`](CITATION.cff) (GitHub's **Cite this repository** button). Please also cite the ESPset dataset [1].
+Version 1.0.0 is archived on Zenodo: [doi:10.5281/zenodo.25173603](https://doi.org/10.5281/zenodo.25173603). Citation metadata are in [`CITATION.cff`](CITATION.cff) (GitHub's **Cite this repository** button). Please also cite the ESPset dataset [1].
 
 ```bibtex
 @software{esp_fault_diagnosis_2026,
@@ -247,7 +248,8 @@ Citation metadata are in [`CITATION.cff`](CITATION.cff) (GitHub's **Cite this re
   author  = {{ESP Fault Diagnosis Graduation Project Team}},
   year    = {2026},
   version = {1.0.0},
-  url     = {https://github.com/wesam1102003/esp-fault-diagnosis}
+  doi     = {10.5281/zenodo.25173603},
+  url     = {https://doi.org/10.5281/zenodo.25173603}
 }
 ```
 
