@@ -15,8 +15,6 @@
 | Ding-TF | 0–4X spectrum, pooled and log-scaled, 94 patches of 16 | 6 layers, 8 heads, size 64, trained on labels (recipe of Ding et al. [2]) | – | as in [2] |
 | SAP-TF | same 94 patches | 3 + 3 layers (size 512); self-supervised pre-training on folded (aliased) spectra of the training pumps, then fine-tuning (recipe of Gialis et al. [3]) | – | as in [3] |
 
-Earlier encoder and hybrid versions were development steps on a stratified split of all spectra; they are superseded by the two pump-held-out models above and are not reported.
-
 ## Results (leave-one-pump-out, 6,032 spectra pooled)
 
 | Model | Accuracy | Macro-F1 | Balanced accuracy | Normal FPR | Misalignment found |
@@ -45,14 +43,10 @@ With about 121,000–125,000 trainable parameters and only 10 training pumps per
 
 Transformer workstream decks [*Pure Transformer for ESP Fault Classification*](Pure_Transformer_ESP_Fault_Classification.pptx) and [*CNN-Transformer Hybrid Deep Learning Model*](CNN_Transformer_Hybrid_Model.pptx) (pure and hybrid models), and the transformer section of the team presentation (Ding-TF, SAP-TF, attention analysis), December 2026.
 
-## Original documents
+## Slides
 
 - [Pure Transformer for ESP Fault Classification](Pure_Transformer_ESP_Fault_Classification.pptx) (slides)
 - [CNN-Transformer Hybrid Deep Learning Model](CNN_Transformer_Hybrid_Model.pptx) (slides)
-- [Transformer encoder and hybrid: development](Transformer_Encoder_and_Hybrid_Development.pptx) (slides; first versions on a random split)
-- [Team presentation](../documents/Team_Presentation_ESP_Fault_Diagnosis.pdf), transformer section (Ding-TF, SAP-TF, attention)
-
-Besides the pump-held-out results summarised above, the original documents also report development-stage results on a random split, in which spectra of the same pump appear in training and test. Those numbers are kept only as the record of the work; they are not part of the benchmark and are not compared with the results in this repository.
 
 ## References
 

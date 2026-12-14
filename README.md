@@ -158,7 +158,7 @@ flowchart LR
 ## Repository layout
 
 ```
-studies/      the four team studies: method, protocol, results, sources and original documents
+studies/      the four team studies: method, protocol, results and sources
 espcl/        integrated-benchmark package: features, splits, continual-learning strategies, TEML, pipeline, metrics
 scripts/      tuning, benchmark runs, analysis, few-shot, deployment profiling, latency test, website data export
 service/      FastAPI + ONNX Runtime inference service

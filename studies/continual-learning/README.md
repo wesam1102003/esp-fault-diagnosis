@@ -47,7 +47,7 @@ Fidelity: FAITHFUL = published algorithm; ADAPTED = same core idea fitted to ESP
 
 **Reading.** The best continual methods (iCaRL 0.567, dynamic expansion 0.560, GDumb 0.548) sit about 0.1 macro-F1 below the joint upper bound (0.671); plain fine-tuning reaches 0.253. Several replay and architecture methods recover most Misalignment spectra (FOSTER 0.949, GDumb 0.763, LUCIR 0.711, iCaRL 0.671), while SI, online EWC, LwF and fine-tuning never predict it.
 
-The study also covers other class orders and split protocols, replay-memory size, input representation, class-imbalance strategies and an audit of every paper-derived method; see the source report.
+The study also covers other class orders and pump-held-out protocols, replay-memory size, input representation, class-imbalance strategies and an audit of every paper-derived method.
 
 ## Integrated benchmark: a second implementation of S1
 
@@ -69,14 +69,6 @@ Full leaderboards: [`results/tables/leaderboard_P3.md`](../../results/tables/lea
 - Report: *ESPset Continual-Learning Benchmark: Work Done* (continual-learning workstream, 6 December 2026).
 - Code of the 26-method study: [Abdelrahman-288/esp-multiparadigm-benchmark](https://github.com/Abdelrahman-288/esp-multiparadigm-benchmark) (protocol in `docs/PROTOCOL.md`).
 - Code of the integrated benchmark: this repository ([`espcl/`](../../espcl), [`scripts/`](../../scripts)).
-
-## Original documents
-
-- [ESPset Continual-Learning Benchmark: Work Done](ESPset_Continual_Learning_Benchmark_Work_Done.pdf) (report, 15 pages)
-- [Continual-learning benchmark slides](ESPset_CL_Work_Done_2026-12-06.pptx)
-- [Team presentation](../documents/Team_Presentation_ESP_Fault_Diagnosis.pdf), continual-learning section
-
-Besides the pump-held-out results summarised above, the original documents also report development-stage results on a random split, in which spectra of the same pump appear in training and test. Those numbers are kept only as the record of the work; they are not part of the benchmark and are not compared with the results in this repository.
 
 ## References
 

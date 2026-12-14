@@ -37,7 +37,7 @@ Three properties shape every decision in this report:
 
 * **Imbalance (68.6 : 1).** Normal is 79.6% of samples and Misalignment is 1.2% (70 samples).
 * **Misalignment exists on only two pumps** (pump 4 with 52 samples, pump 9 with 18). When a test fold holds one of them, the model learns Misalignment from the other pump alone.
-* **Pump fingerprints.** Healthy pumps differ from each other, so a random split lets a model recognise the pump instead of the fault. Splits are therefore made by pump.
+* **Pump fingerprints.** Healthy pumps differ from each other, so a model that has seen spectra of the test pump in training can recognise the pump instead of the fault. Splits are therefore made by pump.
 * **No timestamps.** Sample order carries no time information (lag-1 autocorrelation is about 0, per the team's audit), so a temporal protocol (P6) cannot be built.
 
 **Continual scenario (S1, kept from the team).** Faults arrive in three stages, and after each stage the model must recognise every class seen so far:

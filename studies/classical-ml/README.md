@@ -39,19 +39,9 @@ Normal FPR is the share of healthy spectra flagged as a fault. XGBoost on set A 
 
 Left: gain importance on the training folds. Right: permutation importance on the held-out pumps, i.e. the drop in macro-F1 when one feature is shuffled. The 1X amplitude dominates on unseen pumps, followed by the RMS over 0.98–1.02X, the 2X amplitude and the fitted coefficients *b* and *a*. Each input is a measurable spectral property, so the model's behaviour can be attributed to it.
 
-## Reference paper
-
-Rodrigues et al. [2] report 91.47 % accuracy, 90.20 % balanced accuracy and about 20 % Normal false-positive rate on a random split, in which spectra of the same pump appear in training and test (values as quoted in this study). No pump-held-out result is reported there, so these values are not directly comparable with the table above.
-
 ## Source
 
 Classical-ML section of the team presentation *ESP fault diagnosis: classical ML, transformers, few-shot and continual learning* (December 2026). The integrated benchmark re-implements XGBoost on set A independently: macro-F1 0.733, accuracy 0.903 (seed 0, [`results/tables/mlops_benchmark.md`](../../results/tables/mlops_benchmark.md)).
-
-## Original documents
-
-- [Team presentation](../documents/Team_Presentation_ESP_Fault_Diagnosis.pdf), classical-ML section
-
-Besides the pump-held-out results summarised above, the original documents also report development-stage results on a random split, in which spectra of the same pump appear in training and test. Those numbers are kept only as the record of the work; they are not part of the benchmark and are not compared with the results in this repository.
 
 ## References
 
