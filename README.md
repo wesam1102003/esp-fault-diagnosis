@@ -20,7 +20,8 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25173603.svg)](https://doi.org/10.5281/zenodo.25173603)
 [![Cite](https://img.shields.io/badge/cite-CITATION.cff-blue)](CITATION.cff)
 
-*Graduation project, Department of Computer Engineering, 2026–2027 · Supervisor: Dr. Rami Zewail*
+*Graduation project, Department of Computer Engineering, 2026–2027 · Supervisor: Dr. Rami Zewail*<br>
+*Team: Wesam Elsaeed Elsayed Baraka, Abdelrahman Ashraf Ismail Mahmoud, Abdelrahman Ihab Moustafa Aly, Noura Eslam Abdelsalam Salm, Amr Khaled Mohamed Shehata*
 
 <a href="https://wesam1102003.github.io/esp-fault-diagnosis/"><img src="docs/shots/hero.jpg" width="49%" alt="Website: introduction with a 3D model of an electrical submersible pump"></a>
 <a href="https://wesam1102003.github.io/esp-fault-diagnosis/#control"><img src="docs/shots/control_room.jpg" width="49%" alt="Website: monitoring control room replaying leave-one-pump-out predictions"></a>
@@ -245,7 +246,7 @@ Version 1.0.0 is archived on Zenodo: [doi:10.5281/zenodo.25173603](https://doi.o
 ```bibtex
 @software{esp_fault_diagnosis_2026,
   title   = {{ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset}},
-  author  = {{ESP Fault Diagnosis Graduation Project Team}},
+  author  = {Baraka, Wesam Elsaeed Elsayed and Mahmoud, Abdelrahman Ashraf Ismail and Aly, Abdelrahman Ihab Moustafa and Salm, Noura Eslam Abdelsalam and Shehata, Amr Khaled Mohamed},
   year    = {2026},
   version = {1.0.0},
   doi     = {10.5281/zenodo.25173603},

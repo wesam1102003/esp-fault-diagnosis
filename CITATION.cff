@@ -9,7 +9,16 @@ abstract: >-
   with ONNX deployment, a FastAPI inference service and an interactive project website.
   Graduation project, Department of Computer Engineering, 2026-2027; supervisor Dr. Rami Zewail.
 authors:
-  - name: "ESP Fault Diagnosis Graduation Project Team"
+  - family-names: "Baraka"
+    given-names: "Wesam Elsaeed Elsayed"
+  - family-names: "Mahmoud"
+    given-names: "Abdelrahman Ashraf Ismail"
+  - family-names: "Aly"
+    given-names: "Abdelrahman Ihab Moustafa"
+  - family-names: "Salm"
+    given-names: "Noura Eslam Abdelsalam"
+  - family-names: "Shehata"
+    given-names: "Amr Khaled Mohamed"
 version: 1.0.0
 doi: "10.5281/zenodo.25173603"
 identifiers:

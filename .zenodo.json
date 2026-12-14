@@ -2,13 +2,51 @@
   "title": "ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset",
   "upload_type": "software",
   "description": "Fault diagnosis of electrical submersible pumps from the published vibration spectra of the ESPset dataset, benchmarked across classical machine learning, Transformers, few-shot learning and continual learning under leakage-aware (pump-held-out) cross-validation, with ONNX deployment, a FastAPI inference service and an interactive project website (https://wesam1102003.github.io/esp-fault-diagnosis/). Graduation project, Department of Computer Engineering, 2026-2027.",
-  "creators": [{"name": "ESP Fault Diagnosis Graduation Project Team"}],
-  "contributors": [{"name": "Zewail, Rami", "type": "Supervisor"}],
+  "creators": [
+    {
+      "name": "Baraka, Wesam Elsaeed Elsayed"
+    },
+    {
+      "name": "Mahmoud, Abdelrahman Ashraf Ismail"
+    },
+    {
+      "name": "Aly, Abdelrahman Ihab Moustafa"
+    },
+    {
+      "name": "Salm, Noura Eslam Abdelsalam"
+    },
+    {
+      "name": "Shehata, Amr Khaled Mohamed"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Zewail, Rami",
+      "type": "Supervisor"
+    }
+  ],
   "license": "MIT",
   "version": "1.0.0",
-  "keywords": ["fault diagnosis", "electrical submersible pump", "vibration analysis", "continual learning", "few-shot learning", "transformers", "leakage-aware cross-validation", "ESPset"],
+  "keywords": [
+    "fault diagnosis",
+    "electrical submersible pump",
+    "vibration analysis",
+    "continual learning",
+    "few-shot learning",
+    "transformers",
+    "leakage-aware cross-validation",
+    "ESPset"
+  ],
   "related_identifiers": [
-    {"identifier": "https://github.com/wesam1102003/esp-fault-diagnosis", "relation": "isSupplementTo", "scheme": "url"},
-    {"identifier": "10.1016/j.knosys.2024.111452", "relation": "references", "scheme": "doi"}
+    {
+      "identifier": "https://github.com/wesam1102003/esp-fault-diagnosis",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.1016/j.knosys.2024.111452",
+      "relation": "references",
+      "scheme": "doi"
+    }
   ]
 }
