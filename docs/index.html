@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESP Fault Diagnosis: Multi-Paradigm AI Benchmark on ESPset</title>
 <meta name="description" content="Fault diagnosis of electrical submersible pumps on ESPset: classical ML, Transformers, few-shot and continual learning, evaluated with pump-held-out cross-validation.">
-<link rel="stylesheet" href="css/style.css?v=20261214n">
+<link rel="stylesheet" href="css/style.css?v=20261214p">
 </head>
 <body>
 <div id="loader"><div class="ring"></div><p>Loading the pump model…</p></div>
@@ -395,7 +395,7 @@
       <div><span>2</span><p><b>Classical trees on the 7 provided features lead without adaptation:</b> XGBoost reaches macro-F1 0.727–0.733 and accuracy 90.3–90.8 % on unseen pumps in two independent implementations.</p></div>
       <div><span>3</span><p><b>Transformers locate the 1X region without hand-made features, but over-fit 10 training pumps:</b> the best reaches 0.578; the pure and CNN-hybrid encoders reach 0.493 and 0.464 and find 1 and 0 of the 70 Misalignment spectra.</p></div>
       <div><span>4</span><p><b>A few labelled spectra of the new pump help more than a new architecture:</b> with 5 per class, the few-shot model (0.805) and a Random Forest (0.812) tie, up from 0.723; LightGBM <a class="cite" href="#refs" data-ref="6"></a> on the 45 features reaches 0.825 in the integrated benchmark.</p></div>
-      <div><span>5</span><p><b>Continual learning adds faults without retraining:</b> in the integrated benchmark (45 features, memory of 200 spectra) iCaRL <a class="cite" href="#refs" data-ref="12"></a> reaches 0.679 after three stages and finds 85 % of Misalignment; in the 26-method benchmark (7 features, memory of 50) iCaRL reaches 0.567 against a joint upper bound of 0.671. Replay methods such as GDumb (76 %) and iCaRL (67 %) recover most Misalignment spectra, while SI and online EWC <a class="cite" href="#refs" data-ref="14"></a> never predict it.</p></div>
+      <div><span>5</span><p><b>Continual learning adds faults without retraining:</b> in the integrated benchmark (45 features, memory of 200 spectra) iCaRL <a class="cite" href="#refs" data-ref="12"></a> reaches 0.679 after three stages and finds 85 % of Misalignment; in the 26-method benchmark (7 features, memory of 50) iCaRL reaches 0.567 against a joint upper bound of 0.671. Replay methods such as GDumb (76 %) and iCaRL (67 %) recover most Misalignment spectra, while SI, online EWC <a class="cite" href="#refs" data-ref="14"></a> and LwF <a class="cite" href="#refs" data-ref="15"></a> never predict it.</p></div>
       <div><span>6</span><p><b>The limit is the data:</b> with 11 pumps, Rubbing and Misalignment keep macro-F1 at or below 0.83 in every setting. Data from more pumps, rather than larger models, is the most promising next step.</p></div>
     </div>
     <h3 class="sub">Workstreams</h3>
@@ -438,15 +438,15 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="data.js?v=20261214n"></script>
-<script src="team-data.js?v=20261214n"></script>
-<script src="js/hero.js?v=20261214n"></script>
-<script src="js/charts.js?v=20261214n"></script>
-<script src="js/dataset.js?v=20261214n"></script>
-<script src="js/team.js?v=20261214n"></script>
-<script src="js/control.js?v=20261214n"></script>
-<script src="pump-data.js?v=20261214n"></script>
-<script src="js/extras.js?v=20261214n"></script>
-<script src="js/main.js?v=20261214n"></script>
+<script src="data.js?v=20261214p"></script>
+<script src="team-data.js?v=20261214p"></script>
+<script src="js/hero.js?v=20261214p"></script>
+<script src="js/charts.js?v=20261214p"></script>
+<script src="js/dataset.js?v=20261214p"></script>
+<script src="js/team.js?v=20261214p"></script>
+<script src="js/control.js?v=20261214p"></script>
+<script src="pump-data.js?v=20261214p"></script>
+<script src="js/extras.js?v=20261214p"></script>
+<script src="js/main.js?v=20261214p"></script>
 </body>
 </html>
