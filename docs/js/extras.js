@@ -351,3 +351,14 @@
   document.addEventListener("DOMContentLoaded", () => { pumpExplorer(); exporters(); hookTables(); presenter(); });
   window.Extras = { openCard, resolve, CARDS, REFS };
 })();
+
+/* Cite this work: copy the BibTeX entry */
+(function () {
+  const b = document.getElementById("copyBib"); if (!b) return;
+  b.addEventListener("click", async () => {
+    const txt = document.getElementById("bibtex").textContent;
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+    b.textContent = "Copied ✓"; setTimeout(() => { b.textContent = "Copy BibTeX"; }, 1600);
+  });
+})();

@@ -319,3 +319,9 @@ body.present #dots{display:none}
 @media (max-width:900px){.presBtn{display:none}.leRow span{min-width:110px}.leBody{font-size:15px}}
 .reflist a,#mcard .mrefs a{color:var(--teal);word-break:break-all}
 .reflist li.hit{color:var(--ink);background:rgba(242,166,0,.12);border-radius:6px;transition:background .6s}
+
+/* cite this work */
+.citebox{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.citebox .doi{font-family:ui-monospace,Consolas,monospace;color:var(--amber);text-decoration:none;white-space:nowrap}
+.citebox .doi:hover{text-decoration:underline}
+.citebox pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.5;overflow-x:auto;color:var(--ink);margin:12px 0 14px}
